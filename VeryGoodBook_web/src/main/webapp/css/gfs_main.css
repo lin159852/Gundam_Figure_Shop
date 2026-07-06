@@ -1,0 +1,23 @@
+@charset "UTF-8";
+
+body {
+	font-family: Arial, "文泉驛正黑", "WenQuanYi Zen Hei", "儷黑 Pro", "LiHei Pro",
+		"微軟正黑體", "Microsoft JhengHei", "標楷體", DFKai-SB, sans-serif;
+}
+
+article {
+	min-height: 75vh;
+	background: lightgreen;
+}
+
+footer {
+	text-align: center;
+}
+
+header a, nav a {
+	text-decoration: none;
+}
+
+#searchForm {
+			float: right;
+		}

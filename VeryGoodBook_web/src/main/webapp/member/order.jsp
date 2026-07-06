@@ -1,0 +1,109 @@
+<%@page import="uuu.gfs.entity.PaymentType"%>
+<%@ page import="uuu.gfs.entity.OrderItem"%>
+<%@ page import="uuu.gfs.entity.Order"%>
+<%@ page import="uuu.gfs.service.OrderService"%>
+<%@ page pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+
+	<head>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>鋼彈模型店</title>
+		<link rel="stylesheet" href="<%= request.getContextPath() %>/css/gfs_main.css">
+		<style>
+			#orderDiv{color: blue;margin-bottom: 1ex; width:45%}
+			#orderDiv label{color:black}
+			
+			#orderItemTable {		 
+			  border-collapse: collapse; width: 85%;margin: auto;
+			}
+			#orderItemTable caption {
+			  padding-top: 10px;padding-bottom: 8px; background-color: orange;  color: white;
+			}
+		
+			#orderItemTable th {background-color: #909090;color:white}
+			#orderItemTable td, #orderItemTable th { border: 1px solid #ddd;padding: 8px;}
+			#orderItemTable tr:nth-child(even){background-color: #f2f2f2;}	
+			#orderItemTable tr:hover {background-color: #ddd;}
+			#orderItemTable tbody img{width:36px;float: left;}
+			#orderItemTable tbody div.productdata{float: left;}
+		</style>
+	</head>
+
+	<body>
+		<jsp:include page="/subviews/header.jsp">
+			<jsp:param value="檢視訂單" name="subHeader"/>
+		</jsp:include>
+		<%@ include file="/subviews/nav.jsp" %>
+		<article>
+		<%
+			String orderId = request.getParameter("orderId");
+			OrderService oService = new OrderService();
+			Order order = null;
+			if(orderId!=null){
+				order = oService.getOrderById(member, orderId);
+			}
+		%>
+<%-- 		<%=order %> --%>
+		<% if(order==null) {%>
+			<h3>查無此訂單</h3>
+		<%}else{ %>
+			<div id="orderDiv">
+				<div>
+					<div>
+						<label>訂單編號:</label> <%=order.getIdString(request.getContextPath()) %>
+						<label>狀態:</label> 已付款
+					</div>
+					<div>
+						<label>下單時間:</label> <%= order.getCreatedDate() %> <%= order.getCreatedTime() %> 
+					</div>
+					<div>
+						<label>付款/貨運:</label> <%= order.getPaymentType().getDescription() %> <%= order.getShippingType().getDescription() %>轉帳 宅配
+						<% if(PaymentType.ATM==order.getPaymentType() && order.getTradeStatus()==0){ %>
+						<a href='atm_transfered.jsp?orderId=<%= order.getId()%>'>已轉帳通知</a>
+						<% } %>
+					</div>				
+					<h3>總金額(含物流費): <%=order.getTotalAmountWithFee() %>元</h3>
+				</div>
+				<fieldset>
+					<legend>收件人</legend>
+					<label>姓名</label><input readonly value="<%=order.getRecipientName() %>">
+					<label>email</label><input readonly value="<%=order.getRecipientEmail() %>">
+					<label>手機</label><input readonly value="<%=order.getRecipientPhone() %>">
+					<label>地址</label><input readonly value="<%=order.getShippingAddress() %>">
+				</fieldset>
+			</div>
+			<table id="orderItemTable">
+				<caption>訂單明細</caption>
+				<thead>
+					<tr>
+						<th>產品編號</th>
+						<th>產品名稱/規格/顏色</th>
+						<th>價格</th>
+						<th>數量</th>
+						<th>小計</th>						
+					</tr>
+				</thead>
+				<tbody>
+					<% for(OrderItem orderItem:order.getOrderItemsSet()) {%>	
+					<tr>
+						<td><%= orderItem.getProductId() %></td>
+						<td>
+							<img src="<%= orderItem.getPhotoUrl() %>">
+							<div class=productdata><%= orderItem.getProductName() %>
+												<br><%= orderItem.getSpecName() %>
+												<br><%= orderItem.getColorName() %></div>
+						</td>
+						<td> <%= orderItem.getTradePrice() %>元</td>
+						<td><%= orderItem.getQuantity() %></td>
+						<td> <%= orderItem.getAmount() %>元</td>						
+					</tr>
+					<% } %>
+				</body>
+			</table>
+			<%} %>
+		</article>
+		<%@ include file="/subviews/footer.jsp" %>
+	</body>
+
+</html>
