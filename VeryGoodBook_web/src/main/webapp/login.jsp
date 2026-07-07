@@ -9,19 +9,8 @@
 		<title>鋼彈模型店</title>
 		<link rel="stylesheet" href="<%= request.getContextPath() %>/css/gfs_main.css">
 		<style type="text/css">
-		#memberForm {
-			border: lightgray solid 1px;
-			min-height: 50vh;
-			width: 30%;
-			min-width: 230px;
-		}
-		
-		#memberForm label {
-			min-width: 3em;
-			display: inline-block;
-		}
-		
-		.errorsList{color: red;}
+		#memberForm p > label:first-child { min-width: 4.5em; }
+		#captchaImage { border-radius: 8px; border: 1px solid var(--line); }
 		</style>
 		<script type="text/javascript">
 					function showPassword(){
@@ -46,7 +35,8 @@
 		<% List<String> errors = (List<String>)request.getAttribute("errors"); %>
 		<P class="errorsList"><%= errors!=null ? errors : "" %></P>
 			<div class="login">
-				<form id="memberForm" action="login.do" method="POST">
+				<form id="memberForm" class="form-card" action="login.do" method="POST">
+					<h3 class="form-title">會員登入</h3>
 					<p>
 						<label>帳號：</label><input type="text" name="id" placeholder="請輸入id/email/手機號碼" required>
 					</p>

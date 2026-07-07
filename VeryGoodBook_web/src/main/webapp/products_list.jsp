@@ -12,18 +12,6 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<title>鋼彈模型店</title>
 		<link rel="stylesheet" href="<%= request.getContextPath() %>/css/gfs_main.css">
-		<style>
-		.productImg {
-			width: 250px;
-			height: 250px;
-		}
-		
-		.productItem {
-			display: inline-block;
-		}
-		
-		
-		</style>
 	</head>
 
 	<body>
@@ -84,8 +72,8 @@
 				<div class="productItem" id="<%= p.getId() %>">
 					<a href="product_detail.jsp?productId=<%= p.getId() %>"><img class="productImg" src="<%= p.getPhotoUrl() %>"></a>
 					<h4><a href="product_detail.jsp?productId=<%= p.getId() %>"><%= p.getName() %></a></h4>
-					<div>
-						<%= p instanceof SpecialOffer ? "優惠價:"+((SpecialOffer)p).getDiscountString() : "" %>
+					<div class="productPrice">
+						<span class="off"><%= p instanceof SpecialOffer ? "優惠 "+((SpecialOffer)p).getDiscountString() : "" %></span>
 						<%= (int)p.getUnitPrice() %>元
 					</div>
 				</div>

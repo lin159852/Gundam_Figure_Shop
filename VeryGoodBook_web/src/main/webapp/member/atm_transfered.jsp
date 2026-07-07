@@ -11,7 +11,7 @@
 		<title>鋼彈模型店</title>
 		<link rel="stylesheet" href="<%= request.getContextPath() %>/css/gfs_main.css">
 		<style>
-			form p label:first-child {display: inline-block;min-width: 5em}
+			.form-card p > label:first-child { min-width: 6em; }
 		</style>
 	</head>
 
@@ -32,7 +32,8 @@
 			<% if(order==null || !(PaymentType.ATM==order.getPaymentType() && order.getTradeStatus()==0)){%>
          	<p>查無需通知轉帳的訂單資料，回<a href='orders_history.jsp'>歷史訂單</a></p>
     		<% }else{%>
-		    <form action='atm_transfered.do' method='POST' style='width: 20em;margin: auto;'>
+		    <form class="form-card" action='atm_transfered.do' method='POST'>
+		         <h3 class="form-title">銀行轉帳通知</h3>
 		         <p>
 		             <label>訂單編號:</label>
 		             <input type='hidden' name='orderId' value='<%= orderId%>' readonly>

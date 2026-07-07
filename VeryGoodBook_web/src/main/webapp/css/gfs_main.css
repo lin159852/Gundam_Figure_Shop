@@ -1,23 +1,481 @@
 @charset "UTF-8";
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Rajdhani:wght@600;700&display=swap');
+
+/* =====================================================
+   GFS 鋼彈模型店 — MS Hangar Theme（深色機庫科幻風）
+   ===================================================== */
+:root {
+	--bg:         #0a0f1c;
+	--bg-2:       #0d1524;
+	--panel:      #131c2f;
+	--panel-2:    #19253c;
+	--line:       #26344e;
+	--line-soft:  #1d2942;
+	--text:       #e7eef8;
+	--dim:        #92a5c0;
+	--accent:     #3ec5ff;
+	--accent-2:   #0e9fe0;
+	--accent-dim: rgba(62, 197, 255, .12);
+	--gold:       #ffc94d;
+	--red:        #ff6b6b;
+	--green:      #4ade80;
+	--radius:     14px;
+	--radius-s:   8px;
+	--shadow:     0 10px 30px rgba(0, 0, 0, .35);
+}
+
+* { box-sizing: border-box; }
 
 body {
-	font-family: Arial, "文泉驛正黑", "WenQuanYi Zen Hei", "儷黑 Pro", "LiHei Pro",
-		"微軟正黑體", "Microsoft JhengHei", "標楷體", DFKai-SB, sans-serif;
+	margin: 0;
+	min-height: 100vh;
+	color: var(--text);
+	font-family: "Noto Sans TC", "Microsoft JhengHei", "微軟正黑體", "PingFang TC", Arial, sans-serif;
+	line-height: 1.65;
+	background:
+		radial-gradient(1100px 520px at 85% -5%, rgba(62, 197, 255, .10), transparent 60%),
+		radial-gradient(800px 420px at -10% 105%, rgba(14, 159, 224, .07), transparent 55%),
+		linear-gradient(var(--bg), var(--bg-2));
+	background-attachment: fixed;
 }
 
+img { max-width: 100%; }
+a { color: var(--accent); text-decoration: none; transition: color .15s; }
+a:hover { color: #8fdcff; }
+h1, h2, h3, h4 { letter-spacing: .02em; }
+hr { border: none; border-top: 1px solid var(--line); }
+
+/* ---------- Header ---------- */
+header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .6em 1.2em;
+	padding: .9em 4vw .8em;
+	background: rgba(10, 15, 28, .92);
+	border-bottom: 1px solid var(--line);
+	position: sticky;
+	top: 0;
+	z-index: 100;
+	backdrop-filter: blur(8px);
+}
+header hr { display: none; }
+header h2 { margin: 0; display: flex; align-items: center; gap: .6em; font-size: 1.25rem; }
+header h2 a { display: flex; align-items: center; gap: .55em; color: var(--text); }
+header h2 a:hover { color: var(--text); }
+.logo-mark {
+	display: inline-grid;
+	place-items: center;
+	width: 2.1em;
+	height: 2.1em;
+	font-family: Rajdhani, Consolas, monospace;
+	font-weight: 700;
+	font-size: .95em;
+	color: #04121f;
+	background: linear-gradient(135deg, var(--accent), #7ce0ff);
+	clip-path: polygon(18% 0, 100% 0, 100% 82%, 82% 100%, 0 100%, 0 18%);
+	letter-spacing: .02em;
+}
+.logo-text { font-weight: 900; }
+header sub {
+	align-self: center;
+	font-size: .72rem;
+	color: var(--accent);
+	border: 1px solid var(--accent-2);
+	background: var(--accent-dim);
+	padding: .15em .7em;
+	border-radius: 99px;
+	white-space: nowrap;
+}
+#searchForm { margin-left: auto; display: flex; gap: .5em; float: none; }
+#searchForm input[type=search] { min-width: 230px; }
+
+/* ---------- Nav ---------- */
+nav {
+	display: flex;
+	align-items: center;
+	gap: 1em;
+	flex-wrap: wrap;
+	padding: .55em 4vw;
+	background: rgba(13, 21, 36, .85);
+	border-bottom: 1px solid var(--line-soft);
+}
+nav hr { display: none; }
+.nav-links { display: flex; gap: .35em; flex-wrap: wrap; }
+.nav-links a, nav > a { color: var(--dim); padding: .3em .85em; border-radius: 99px; font-size: .95rem; }
+.nav-links a:hover, nav > a:hover { color: var(--text); background: var(--panel-2); }
+.nav-member { margin-left: auto; display: flex; align-items: center; gap: .9em; }
+.cart-link { display: inline-flex; align-items: center; gap: .4em; color: var(--text); }
+.cart-link img { width: 22px; height: 22px; filter: invert(1) brightness(1.6); }
+.qtySpan {
+	min-width: 1.5em;
+	text-align: center;
+	background: var(--accent);
+	color: #04121f;
+	font-weight: 700;
+	font-size: .8rem;
+	border-radius: 99px;
+	padding: 0 .45em;
+	display: inline-block;
+	line-height: 1.5;
+}
+.qtySpan:empty { display: none; }
+.member-link { font-weight: 700; }
+.welcome { color: var(--dim); font-size: .9rem; }
+
+/* ---------- Main ---------- */
 article {
-	min-height: 75vh;
-	background: lightgreen;
+	min-height: 70vh;
+	width: min(1200px, 94vw);
+	margin: 1.6em auto 2.5em;
+	background: transparent;
 }
 
+/* ---------- Buttons ---------- */
+button, .btn,
+input[type=submit], input[type=button], input[type=reset] {
+	appearance: none;
+	cursor: pointer;
+	font: inherit;
+	font-weight: 700;
+	font-size: .95rem;
+	color: #051421;
+	background: linear-gradient(135deg, var(--accent) 0%, #6fd7ff 100%);
+	border: none;
+	border-radius: var(--radius-s);
+	padding: .5em 1.35em;
+	transition: transform .12s, box-shadow .12s, filter .12s;
+	box-shadow: 0 3px 12px rgba(62, 197, 255, .25);
+}
+button:hover, .btn:hover,
+input[type=submit]:hover, input[type=button]:hover, input[type=reset]:hover {
+	filter: brightness(1.08);
+	transform: translateY(-1px);
+	box-shadow: 0 5px 16px rgba(62, 197, 255, .35);
+}
+.btn-ghost, input[type=reset] {
+	background: transparent;
+	color: var(--accent);
+	border: 1px solid var(--accent-2);
+	box-shadow: none;
+}
+input[type=submit]:disabled {
+	filter: grayscale(.8);
+	opacity: .55;
+	cursor: not-allowed;
+	transform: none;
+}
+
+/* ---------- Form controls ---------- */
+input[type=text], input[type=search], input[type=password], input[type=email],
+input[type=tel], input[type=number], input[type=date], input[type=time],
+input[type=file], input:not([type]), select, textarea {
+	font: inherit;
+	color: var(--text);
+	background: var(--bg-2);
+	border: 1px solid var(--line);
+	border-radius: var(--radius-s);
+	padding: .45em .8em;
+	transition: border-color .15s, box-shadow .15s;
+}
+input:focus, select:focus, textarea:focus {
+	outline: none;
+	border-color: var(--accent-2);
+	box-shadow: 0 0 0 3px var(--accent-dim);
+}
+input[readonly] { color: var(--dim); background: var(--panel); }
+::placeholder { color: #5b6f8d; }
+select option { background: var(--bg-2); color: var(--text); }
+label { color: var(--dim); }
+fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding: 1em 1.2em; margin: 1em 0; }
+legend { color: var(--accent); font-weight: 700; padding: 0 .6em; }
+input[type=checkbox], input[type=radio] { accent-color: var(--accent); }
+sup, span sub { color: var(--red); }
+
+/* ---------- 錯誤訊息 ---------- */
+.errorsList {
+	color: #ffb4b4;
+	background: rgba(255, 107, 107, .08);
+	border: 1px solid rgba(255, 107, 107, .35);
+	border-radius: var(--radius-s);
+	padding: .6em 1em;
+	margin: 0 0 1em;
+}
+.errorsList:empty { display: none; }
+
+/* ---------- 資料表格（購物車、結帳、訂單） ---------- */
+article table {
+	width: 100%;
+	margin: 1.2em auto;
+	border-collapse: separate;
+	border-spacing: 0;
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	overflow: hidden;
+	box-shadow: var(--shadow);
+}
+article table caption {
+	background: linear-gradient(90deg, var(--accent-dim), transparent 70%);
+	color: var(--accent);
+	font-weight: 900;
+	letter-spacing: .35em;
+	text-indent: .35em;
+	padding: .7em;
+	border: 1px solid var(--line);
+	border-bottom: none;
+	border-radius: var(--radius) var(--radius) 0 0;
+}
+article table th {
+	background: var(--panel-2);
+	color: #bcd0e8;
+	font-weight: 700;
+	padding: .7em .9em;
+	border-bottom: 1px solid var(--line);
+}
+article table td {
+	padding: .7em .9em;
+	border-bottom: 1px solid var(--line-soft);
+	vertical-align: middle;
+}
+article table tbody tr:hover { background: rgba(62, 197, 255, .05); }
+article table tfoot td { background: var(--panel-2); font-weight: 700; border-bottom: none; }
+
+/* ---------- 首頁 Hero ---------- */
+.hero {
+	display: grid;
+	grid-template-columns: 1fr 1.15fr;
+	gap: 2.2em;
+	align-items: center;
+	padding: 2.2em 0 .8em;
+}
+.hero h1 { font-size: 2.4rem; margin: 0 0 .3em; line-height: 1.25; }
+.hero h1 .accent { color: var(--accent); }
+.hero p { color: var(--dim); margin: 0 0 1.5em; }
+.hero-cta { display: flex; gap: .8em; }
+.btn { display: inline-block; }
+
+.carousel {
+	position: relative;
+	border-radius: var(--radius);
+	overflow: hidden;
+	border: 1px solid var(--line);
+	aspect-ratio: 4 / 3;
+	background: #0d1524;
+	box-shadow: var(--shadow);
+	display: block;
+	width: 100%;
+	margin: 0;
+}
+.carousel img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	padding: 1em;
+	opacity: 0;
+	transition: opacity 1.2s ease;
+}
+.carousel img.active { opacity: 1; }
+
+.category-cards {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 1.2em;
+	margin: 2em 0 1em;
+}
+.category-card {
+	display: block;
+	text-align: center;
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	padding: 1.3em 1em;
+	color: var(--text);
+	font-weight: 700;
+	transition: transform .18s, border-color .18s;
+}
+.category-card small { display: block; color: var(--dim); font-weight: 400; margin-top: .2em; }
+.category-card:hover { transform: translateY(-3px); border-color: var(--accent-2); color: var(--text); }
+
+/* ---------- 商品列表 ---------- */
+.navCategory {
+	display: flex;
+	align-items: center;
+	gap: .9em;
+	flex-wrap: wrap;
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: 99px;
+	padding: .55em 1.4em;
+	margin-bottom: 1.5em;
+}
+.navCategory a { color: var(--dim); font-weight: 500; }
+.navCategory a:hover { color: var(--accent); }
+#priceForm { display: flex; gap: .5em; margin-left: auto; align-items: center; }
+#priceForm input[type=search] { width: 9em; min-width: 0; }
+
+.productList {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+	gap: 1.2em;
+}
+.productItem {
+	display: flex;
+	flex-direction: column;
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	overflow: hidden;
+	transition: transform .18s, border-color .18s, box-shadow .18s;
+}
+.productItem:hover {
+	transform: translateY(-4px);
+	border-color: var(--accent-2);
+	box-shadow: var(--shadow);
+}
+.productImg {
+	width: 100%;
+	height: 230px;
+	object-fit: cover;
+	background: #0d1524;
+	display: block;
+}
+.productItem h4 { margin: .6em .9em .2em; font-size: 1rem; }
+.productItem h4 a { color: var(--text); }
+.productItem h4 a:hover { color: var(--accent); }
+.productPrice { margin: auto .9em .9em; padding-top: .4em; color: var(--gold); font-weight: 900; font-size: 1.05rem; }
+.productPrice .off { color: var(--red); font-size: .85rem; margin-right: .4em; font-weight: 700; }
+
+/* ---------- 表單卡片（登入／註冊／會員修改／轉帳通知） ---------- */
+.form-card {
+	width: min(560px, 100%);
+	margin: 1.5em auto;
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	padding: 1.8em 2em;
+	box-shadow: var(--shadow);
+}
+.form-card p { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; margin: .9em 0; }
+.form-card p > label:first-child { min-width: 7.5em; text-align: right; }
+.form-card p > input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),
+.form-card p > select { flex: 1; min-width: 0; }
+.form-card input[type=submit] { width: 100%; margin-top: .6em; padding: .7em; }
+.form-title { text-align: center; margin: 0 0 .8em; letter-spacing: .3em; text-indent: .3em; }
+
+/* ---------- 會員資料 ---------- */
+.profile {
+	width: min(560px, 100%);
+	margin: 1.5em auto;
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	padding: 2em;
+	box-shadow: var(--shadow);
+}
+.profile #photo {
+	display: block;
+	margin: 0 auto 1.4em;
+	width: 180px;
+	height: 180px;
+	object-fit: cover;
+	border-radius: 50%;
+	border: 3px solid var(--accent-2);
+	box-shadow: 0 0 0 6px var(--accent-dim);
+}
+.profile p {
+	display: flex;
+	justify-content: space-between;
+	gap: 1em;
+	border-bottom: 1px dashed var(--line-soft);
+	padding: .5em .2em;
+	margin: 0;
+}
+.profile > div + p { margin-top: .5em; }
+.profile a, .profile form { display: inline-block; margin: 1.2em .4em 0 0; }
+
+/* ---------- 結帳成功 ---------- */
+#thankYouDiv {
+	max-width: 520px;
+	margin: 3em auto;
+	text-align: center;
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	padding: 2.5em;
+	box-shadow: var(--shadow);
+}
+#thankYouDiv > img { display: none; }
+#thankYouDiv h3 { font-size: 1.4rem; margin-top: 0; }
+#thankYouDiv a { display: inline-block; margin: .4em .5em 0; }
+
+/* ---------- 防黃牛問答 ---------- */
+.quiz-card {
+	width: min(640px, 100%);
+	margin: 2em auto;
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	padding: 2em;
+	box-shadow: var(--shadow);
+}
+.quiz-card .questionP { font-size: 1.3rem; font-weight: 700; margin-top: 0; }
+.quiz-card form div {
+	background: var(--bg-2);
+	border: 1px solid var(--line);
+	border-radius: var(--radius-s);
+	padding: .6em .9em;
+	margin: .6em 0;
+	transition: border-color .15s;
+}
+.quiz-card form div:hover { border-color: var(--accent-2); }
+.quiz-card .questionLabel { font-size: 1.05rem; color: var(--text); margin-left: .5em; }
+.quiz-card .questionSubmit { width: 100%; margin-top: 1em; padding: .7em; font-size: 1rem; }
+
+/* ---------- 訂單明細收合區（結帳頁） ---------- */
+details {
+	background: var(--panel);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	padding: .4em 1.2em;
+	margin: 0 0 1.5em;
+}
+summary { cursor: pointer; color: var(--accent); font-weight: 700; padding: .5em 0; }
+details table { box-shadow: none; margin-top: .4em; }
+
+/* ---------- 404 ---------- */
+.error-page {
+	min-height: 100vh;
+	display: grid;
+	place-items: center;
+	text-align: center;
+	padding: 2em;
+}
+.error-page h1 { letter-spacing: .15em; }
+.error-page img { width: min(420px, 80vw); height: auto; border-radius: var(--radius); }
+
+/* ---------- Footer ---------- */
 footer {
 	text-align: center;
+	color: var(--dim);
+	font-size: .85rem;
+	border-top: 1px solid var(--line);
+	padding: 1.4em 0 1.6em;
+	margin-top: 2em;
+	background: rgba(10, 15, 28, .6);
 }
+footer hr { display: none; }
+.footer-note { font-size: .78rem; color: #5b6f8d; }
 
-header a, nav a {
-	text-decoration: none;
+/* ---------- RWD ---------- */
+@media (max-width: 860px) {
+	.hero { grid-template-columns: 1fr; }
+	.category-cards { grid-template-columns: 1fr; }
+	#searchForm { margin-left: 0; width: 100%; }
+	#searchForm input[type=search] { flex: 1; min-width: 0; }
+	.nav-member { margin-left: 0; }
+	#priceForm { margin-left: 0; }
+	.form-card p > label:first-child { min-width: 0; text-align: left; width: 100%; }
 }
-
-#searchForm {
-			float: right;
-		}

@@ -11,22 +11,18 @@
 		<title>鋼彈模型店</title>
 		<link rel="stylesheet" href="<%= request.getContextPath() %>/css/gfs_main.css">
 		<style>
-			#orderDiv{color: blue;margin-bottom: 1ex; width:45%}
-			#orderDiv label{color:black}
-			
-			#orderItemTable {		 
-			  border-collapse: collapse; width: 85%;margin: auto;
-			}
-			#orderItemTable caption {
-			  padding-top: 10px;padding-bottom: 8px; background-color: orange;  color: white;
-			}
-		
-			#orderItemTable th {background-color: #909090;color:white}
-			#orderItemTable td, #orderItemTable th { border: 1px solid #ddd;padding: 8px;}
-			#orderItemTable tr:nth-child(even){background-color: #f2f2f2;}	
-			#orderItemTable tr:hover {background-color: #ddd;}
-			#orderItemTable tbody img{width:36px;float: left;}
-			#orderItemTable tbody div.productdata{float: left;}
+			#orderDiv { width: min(680px, 100%); margin: 0 auto 1.5em; background: var(--panel);
+				border: 1px solid var(--line); border-radius: var(--radius);
+				padding: 1.3em 1.8em; box-shadow: var(--shadow); }
+			#orderDiv label { color: var(--dim); margin-right: .3em; }
+			#orderDiv h3 { color: var(--gold); margin-bottom: 0; }
+			#orderDiv fieldset div, #orderDiv fieldset { margin-top: .4em; }
+			#orderItemTable { width: min(900px, 100%); }
+			#orderItemTable td { text-align: center; }
+			#orderItemTable td:nth-child(2) { text-align: left; }
+			#orderItemTable tbody img { width: 44px; height: 44px; object-fit: cover;
+				border-radius: 6px; float: left; margin-right: .6em; background: var(--bg-2); }
+			#orderItemTable tbody div.productdata { float: left; }
 		</style>
 	</head>
 

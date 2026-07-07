@@ -10,10 +10,9 @@
 		<title>鋼彈模型店</title>
 		<link rel="stylesheet" href="<%= request.getContextPath() %>/css/gfs_main.css">
 		<style>
-			article form, #ordersList{width:85%;margin: auto;text-align: center;}
-			#ordersList caption{padding-top:1em;font-size:larger;font-weight: bold}
-			#ordersList th, #ordersList td{padding: 5px}
-			#ordersList thead th{box-shadow: gray 1px 1px 3px;background-color: orange;color:beige}
+			article > form { width: min(900px, 100%); margin: 0 auto 1em; text-align: right; }
+			#ordersList { width: min(900px, 100%); }
+			#ordersList td { text-align: center; }
 		</style>
 		<script src="/gfs/js/jquery.js"></script>
 	</head>

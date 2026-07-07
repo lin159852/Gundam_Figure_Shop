@@ -11,18 +11,9 @@
 		<title>鋼彈模型店</title>
 		<link rel="stylesheet" href="<%= request.getContextPath() %>/css/gfs_main.css">
 		<style type="text/css">
-		sup, span sub {
-			color: red;
-			font-size: 18pt;
-		}
-		p img{
-			vertical-align: middle;
-		}
-		
-		.personalInfo {
-			position: center, center;
-		}
-		.errorsList{color: red;}
+		sup, span sub { font-size: 1.1em; }
+		p img { vertical-align: middle; }
+		#captchaImage { border-radius: 8px; border: 1px solid var(--line); }
 		</style>
 		<script src="/gfs/js/jquery.js"></script>
 		<script type="text/javascript">
@@ -74,7 +65,8 @@
 		<% List<String> errors = (List<String>)request.getAttribute("errors"); %>
 		<P class="errorsList"><%= errors!=null ? errors : "" %></P>
 			<div class="personalInfo">
-				<form action="register.do" method="POST">
+				<form class="form-card" action="register.do" method="POST">
+					<h3 class="form-title">會員註冊</h3>
 					<span>「<sub>*</sub>」為必填項目</span>
 					<p>
 						<label><sup>*</sup>身份證字號：</label><input type="text" name="id" placeholder="請輸入身份證字號" required>

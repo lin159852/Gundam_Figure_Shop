@@ -7,8 +7,12 @@
 		<title>鋼彈模型店</title>
 		<link rel="stylesheet" href="<%= request.getContextPath() %>/css/gfs_main.css">
 		<style>
-			#photoPreview {width: 500px; height: 500px;}
-			.fade-img{filter: grayscale(50%) brightness(80%);}
+			article { text-align: center; }
+			#photoPreview { width: min(320px, 80vw); height: min(320px, 80vw); object-fit: cover;
+				border-radius: 50%; border: 3px solid var(--accent-2);
+				box-shadow: 0 0 0 6px var(--accent-dim); }
+			.fade-img { filter: grayscale(50%) brightness(80%); }
+			article form { margin-top: 1.4em; }
 		</style>
 		<script src="/gfs/js/jquery.js"></script>
 		<script>

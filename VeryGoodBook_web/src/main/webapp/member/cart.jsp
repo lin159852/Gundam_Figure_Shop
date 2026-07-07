@@ -10,44 +10,16 @@
 		<title>鋼彈模型店</title>
 		<link rel="stylesheet" href="<%= request.getContextPath() %>/css/gfs_main.css">
 		<style type="text/css">
-		#cart{
-		font-family: Arial, Helvetica, sans-serif;
-		border-collapse: collapse;
-		width: 85%;margin: auto;
-		}
-		#cart td, #cart th {
-		  border: 1px solid #ddd;
-		  padding: 8px;
-		}
-		#cart tr:nth-child(even){background-color: #f2f2f2;}
-		#cart tr:hover {background-color: #ddd;}
-		#cart caption {
-		  padding-top: 12px;
-		  padding-bottom: 12px;		  
-		  background-color: #04AA6D;
-		  color: white;
-		}
-		tfoot input[type=submit]{float: right;}
-		.iconPhoto{
-			width:5%; height:5%;
-		}
-		.productData{
-			float: left;
-		}
-		.stockDiv{
-			font-size: smaller;
-		}
-		.listPriceDiv{
-			color: gray;
-			text-decoration: line-through;
-		}
-		.unitPriceSpan{
-			color: blue;
-			font-size: larger;
-		}
-		.productCategory {
-    	  display: none;
-		}
+		#cart td { text-align: center; }
+		#cart td:nth-child(2) { text-align: left; }
+		#cart input[type=number] { width: 5em; }
+		.iconPhoto { width: 56px; height: 56px; object-fit: cover; border-radius: 8px;
+			margin-right: .6em; float: left; background: var(--bg-2); }
+		.productData { float: left; text-align: left; }
+		.stockDiv { font-size: smaller; color: var(--dim); }
+		.listPriceDiv { color: var(--dim); text-decoration: line-through; }
+		.unitPriceSpan { color: var(--gold); font-weight: 700; font-size: larger; }
+		.productCategory { display: none; }
 		</style>
 		<script src="/gfs/js/jquery.js"></script>
 		<script>

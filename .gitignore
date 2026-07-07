@@ -35,3 +35,6 @@ build/
 # (exceptions to the *.jar rule above; the app cannot build without them)
 !VeryGoodBook_lib/lib/*.jar
 !VeryGoodBook_web/src/main/webapp/WEB-INF/lib/*.jar
+
+# Claude Code local config
+.claude/

@@ -29,8 +29,7 @@
 
 	<body>
 		<header>
-			<h2><a href="./">鋼彈模型店</a><sub>登入成功</sub></h2>
-			<hr>
+			<h2><a href="./"><span class="logo-mark">GFS</span><span class="logo-text">鋼彈模型店</span></a><sub>登入成功</sub></h2>
 		</header>
 		<%@ include file="/subviews/nav.jsp" %>
 		<%

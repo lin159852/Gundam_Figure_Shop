@@ -9,14 +9,11 @@
 		<title>鋼彈模型店</title>
 		<link rel="stylesheet" href="<%= request.getContextPath() %>/css/gfs_main.css">
 		<style>
-		.update {
-			display: inline-block;
-		}
-		.errorsList {color: red;}
-		#photo {
-			width: 300px;
-			height: 300px;
-		}
+		.update form > div:first-child { text-align: center; margin-bottom: 1em; }
+		#photo { display: block; margin: 0 auto .5em; width: 150px; height: 150px;
+			object-fit: cover; border-radius: 50%; border: 3px solid var(--accent-2);
+			box-shadow: 0 0 0 6px var(--accent-dim); }
+		#captchaImage { border-radius: 8px; border: 1px solid var(--line); }
 		</style>
 		<script src="/gfs/js/jquery.js"></script>
 		<script type="text/javascript">
@@ -71,7 +68,8 @@
 		<% List<String> errors = (List<String>)request.getAttribute("errors"); %>
 		<P class="errorsList"><%= errors!=null ? errors : "" %></P>
 			<div class="update">
-				<form action="update.do" method="POST">
+				<form class="form-card" action="update.do" method="POST">
+					<h3 class="form-title">會員修改</h3>
 					<div>
 						<img id="photo" src="<%= member.getProfilePicture()==null || member.getProfilePicture()=="" ? "../images/before_upload.png" : "../"+member.getProfilePicture() %>">
 						<a href="./uploadImage.jsp">點此上傳大頭貼</a>

@@ -8,10 +8,6 @@
 		<title>鋼彈模型店</title>
 		<link rel="stylesheet" href="<%= request.getContextPath() %>/css/gfs_main.css">
 		<style>
-		#photo {
-			width: 300px;
-			height: 300px;
-		}
 		</style>
 	</head>
 

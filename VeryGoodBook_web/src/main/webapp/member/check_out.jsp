@@ -11,38 +11,27 @@
 		<title>鋼彈模型店</title>
 		<link rel="stylesheet" href="<%= request.getContextPath() %>/css/gfs_main.css">
 		<style>
-			details{width: 85%;margin: auto auto 5em;}		
-			summary{font-size:larger;text-align: center}
-			#cartTable {		 
-			  border-collapse: collapse;
-			  width: 85%;margin: auto;
-			}
-	
-			#cartTable th {background-color: gray;color:white}
-			#cartTable td, #cartTable th {
-			  border: 1px solid #ddd;
-			  padding: 8px;
-			}
-	
-			#cartTable tr:nth-child(even){background-color: #f2f2f2;}
-			
-			#cartTable tr:hover {background-color: #ddd;}
-			
-			#cartTable caption {
-			  padding-top: 12px;
-			  padding-bottom: 12px;		  
-			  background-color: #04AA6D;
-			  color: white;
-			}
-			
-			.iconPhoto{width:45px;float: left;}
-			.productData{float: left;}
-			.stockDiv{font-size: smaller}
-			.listPriceDiv{color:gray;text-decoration: line-through;}
-			.unitPriceSpan{color:blue;font-size: larger;}
-			#cartTable input[name=quantity]{width:3.5em}
-			#cartTable tfoot tr{text-align: right}
-			#checkOutForm{width: 85%;margin: auto;}
+			details { width: min(900px, 100%); margin: 0 auto 1.5em; }
+			summary { font-size: larger; text-align: center; }
+			#cartTable td { text-align: center; }
+			#cartTable td:nth-child(2) { text-align: left; }
+			.iconPhoto { width: 45px; height: 45px; object-fit: cover; border-radius: 6px;
+				margin-right: .6em; float: left; background: var(--bg-2); }
+			.productData { float: left; text-align: left; }
+			.stockDiv { font-size: smaller; color: var(--dim); }
+			.listPriceDiv { color: var(--dim); text-decoration: line-through; }
+			.unitPriceSpan { color: var(--gold); font-weight: 700; font-size: larger; }
+			#errorsP { color: #ffb4b4; text-align: center; }
+			#checkOutForm { width: min(680px, 100%); margin: auto; background: var(--panel);
+				border: 1px solid var(--line); border-radius: var(--radius);
+				padding: 1.5em 2em; box-shadow: var(--shadow); }
+			#checkOutForm > select { margin: 0 .6em .8em 0; }
+			#checkOutForm fieldset div { display: flex; align-items: center; gap: .6em; margin: .7em 0; }
+			#checkOutForm fieldset label { min-width: 4em; text-align: right; }
+			#checkOutForm fieldset div input:not([type=button]) { flex: 1; min-width: 0; }
+			#checkOutForm > span { display: block; text-align: right; margin: .8em 0 .5em;
+				color: var(--gold); font-weight: 900; font-size: 1.15rem; }
+			#checkOutForm input[type=submit] { width: 100%; padding: .7em; }
 		</style>
 		<script src="/gfs/js/jquery.js"></script>
 		<script>

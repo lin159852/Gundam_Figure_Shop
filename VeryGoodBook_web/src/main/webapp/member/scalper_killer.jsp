@@ -9,13 +9,7 @@
 		<title>鋼彈模型店</title>
 		<link rel="stylesheet" href="<%= request.getContextPath() %>/css/gfs_main.css">
 		<style>
-			.questionP, .questionInput, .questionLabel, .questionSubmit {
-  				font-size: 1.8em;
-			}
-			input[type="radio"] {
-				width: 1em;
-				height: 1em;
-			}
+			input[type="radio"] { width: 1.1em; height: 1.1em; }
 		</style>
 	</head>
 
@@ -31,6 +25,7 @@
 		List<String> options = (List<String>)session.getAttribute("options");
 		%>
 		
+		<div class="quiz-card">
 		<p class="questionP"><%= question %></p>
 		<form action="answer.do" method="POST">
 		<% for(String option : options){ %>
@@ -40,6 +35,7 @@
 		<% } %>
 			<input type="submit" class="questionSubmit" value="作答">
 		</form>
+		</div>
 		
 		</article>
 		<%@ include file="/subviews/footer.jsp" %>

@@ -14,32 +14,46 @@
 		<title>產品明細</title>
 		<link rel="stylesheet" href="<%= request.getContextPath() %>/css/gfs_main.css">
 		<style>
-		 	.productPhoto{vertical-align:top; width:50%; max-width:500px;} 
-		 	.productData{display:inline-block; width:50%;} 
-		 	.listPrice{text-decoration:line-through; color:gray;} 
-		 	.discount, .unitPrice{color:red;} 
-		 	.cartForm input[type=number]{width:3.5em;} 
-		 	.productDesc{width:80%; margin:auto;} 
-		 	.productIcon{width:36px}
-		 	
+		 	.productMain{display:flex; gap:2.2em; flex-wrap:wrap; align-items:flex-start;
+		 		background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+		 		padding:1.8em; box-shadow:var(--shadow);}
+		 	.productPhoto{flex:1 1 320px; width:min(460px,100%); max-width:460px; align-self:center;
+		 		object-fit:contain; background:#0d1524; border:1px solid var(--line-soft);
+		 		border-radius:10px; padding:1em;}
+		 	.productData{flex:1 1 300px;}
+		 	.productData h3{margin-top:0; font-size:1.5rem;}
+		 	.productData>div{margin:.35em 0; color:var(--dim);}
+		 	.listPrice{text-decoration:line-through; color:var(--dim);}
+		 	.discount{color:var(--red); font-weight:700;}
+		 	.unitPrice{color:var(--gold); font-weight:900; font-size:1.25em;}
+		 	.stock, .specStock{color:var(--text);}
+		 	.cartForm{margin-top:1.2em; padding-top:1em; border-top:1px solid var(--line-soft);}
+		 	.cartForm input[type=number]{width:4.5em;}
+		 	.productDesc{width:min(920px,100%); margin:1.5em auto 0; color:var(--dim);
+		 		background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+		 		padding:1.2em 1.5em;}
+		 	.productIcon{width:44px; height:44px; object-fit:cover; border-radius:6px;
+		 		border:2px solid transparent;}
+
 		 	/* HIDE RADIO */
-				[type=radio] { 
-				  position: absolute;
-				  opacity: 0;
-				  width: 1;
-				  height: 1;
-				}
-				
-				/* IMAGE STYLES */
-				[type=radio] + img {
-				  cursor: pointer;
-				}
-				
-				/* CHECKED STYLES */
-				[type=radio]:checked + img {
-				  border: 2px solid #f00;
-				  border-radius: 3px;
-				}
+			.cartForm [type=radio] {
+			  position: absolute;
+			  opacity: 0;
+			  width: 1px;
+			  height: 1px;
+			}
+
+			/* IMAGE STYLES */
+			.cartForm [type=radio] + img {
+			  cursor: pointer;
+			}
+
+			/* CHECKED STYLES */
+			.cartForm [type=radio]:checked + img {
+			  border: 2px solid var(--accent);
+			  border-radius: 6px;
+			  box-shadow: 0 0 0 3px var(--accent-dim);
+			}
 		</style>
 		<script src="/gfs/js/jquery.js"></script>
 		<script>
@@ -118,8 +132,8 @@
 				if(p==null){
 			%>
 				<h3>查無產品</h3>
-			<% }else{ %>		
-			<div>
+			<% }else{ %>
+			<div class="productMain">
 				<img class="productPhoto" src="<%= p.getPhotoUrl() %>">
 				<div class="productData">
 					<h3><%= p.getName() %></h3>
