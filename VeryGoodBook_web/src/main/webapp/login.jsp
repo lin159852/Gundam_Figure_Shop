@@ -53,7 +53,7 @@
 					</p>
 					<input type="submit" value="登入">
 					<p>
-						<a href="forgot_password.jsp">忘記密碼？</a>
+						<a href="forgot_password.jsp">忘記密碼？</a> <%-- 忘記密碼功能入口: 前往申請寄送重設密碼信 --%>
 					</p>
 				</form>
 			</div>

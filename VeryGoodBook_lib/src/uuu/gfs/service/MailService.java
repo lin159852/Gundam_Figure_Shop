@@ -255,11 +255,12 @@ public class MailService {
         }
     }
 
+    //忘記密碼功能: 寄送重設密碼信，to=收件者email、token=重設密碼憑證(組進信中連結)，由ForgotPasswordServlet呼叫
     public static void sendResetPasswordMail(String to, String token) {
         if (to == null)
-            throw new IllegalArgumentException("email不得為null");
+            throw new IllegalArgumentException("email不得為null");  //沒有收件者無法寄信
         if (token == null)
-            throw new IllegalArgumentException("token不得為null");
+            throw new IllegalArgumentException("token不得為null"); //沒有token組不出重設連結
 
 
         //以下為寄件所需的SMTP伺服器與帳號設定，這裡使用gmail的SMTP Server
@@ -302,15 +303,16 @@ public class MailService {
             // first part (the html)
             BodyPart messageBodyPart = new MimeBodyPart();
 
+            //以下map中的key會代入reset_password.ftl模板裡對應的${key}變數
             Map<String, Object> map = new HashMap<>();
             map.put("title", "鋼彈模型店-重設密碼通知"); //非常好書改成你的網站名稱
-            String ipAddress = java.net.InetAddress.getLocalHost().getHostAddress();
+            String ipAddress = java.net.InetAddress.getLocalHost().getHostAddress(); //取得本機IP作為信中連結的主機位址
             map.put("host", ipAddress);
             map.put("contextPath", "gfs"); //改成你的contextPath
             map.put("port", "8080");
             map.put("webSiteName", "鋼彈模型店"); //非常好書改成你的網站名稱
-            map.put("token", token);
-            map.put("expireMinutes", CustomerService.RESET_TOKEN_VALID_MINUTES);
+            map.put("token", token); //重設密碼憑證，模板用它組成連結 http://host:port/gfs/reset_password.do?token=xxx
+            map.put("expireMinutes", CustomerService.RESET_TOKEN_VALID_MINUTES); //連結有效分鐘數(30分鐘)，顯示在信件內文提醒使用者
             String htmlText = MailService.processTemplateWithMap("reset_password.ftl", map); //使用的ftl模板
             messageBodyPart.setContent(htmlText, "text/html;charset=utf-8");
             // add it
