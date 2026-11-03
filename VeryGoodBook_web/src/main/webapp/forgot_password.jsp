@@ -25,8 +25,9 @@
 	response.sendRedirect("./"); //已登入的會員不需要忘記密碼功能，直接導回首頁(與login.jsp相同的防呆)
 %>
 	<body>
+		<%-- 共用頁首，subHeader參數讓頁首副標題顯示「忘記密碼」(jsp:include本體內只能放jsp:param，註解要寫在外面) --%>
 		<jsp:include page="/subviews/header.jsp">
-			<jsp:param value="忘記密碼" name="subHeader"/> <%-- 頁首副標題顯示「忘記密碼」 --%>
+			<jsp:param value="忘記密碼" name="subHeader"/>
 		</jsp:include>
 		<%@ include file="/subviews/nav.jsp" %> <%-- 共用導覽列 --%>
 		<article>

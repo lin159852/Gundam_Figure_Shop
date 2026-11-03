@@ -11,8 +11,9 @@
 	</head>
 
 	<body>
+		<%-- 共用頁首，subHeader參數讓頁首副標題顯示「重設密碼信已寄出」 --%>
 		<jsp:include page="/subviews/header.jsp">
-			<jsp:param value="重設密碼信已寄出" name="subHeader"/> <%-- 頁首副標題 --%>
+			<jsp:param value="重設密碼信已寄出" name="subHeader"/>
 		</jsp:include>
 		<%@ include file="/subviews/nav.jsp" %> <%-- 共用導覽列 --%>
 		<article>
