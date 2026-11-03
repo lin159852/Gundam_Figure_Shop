@@ -52,6 +52,9 @@
 						<input type="button" onclick="refreshCaptcha()" value="更新驗證碼">
 					</p>
 					<input type="submit" value="登入">
+					<p>
+						<a href="forgot_password.jsp">忘記密碼？</a>
+					</p>
 				</form>
 			</div>
 		</article>
