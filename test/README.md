@@ -40,6 +40,7 @@
 | `locustfile.py` | 虛擬使用者的行為情境 |
 | `run_level.sh` | 執行單一等級（固定人數） |
 | `run_suite.sh` | 執行一整套測試 |
+| `run_ab.sh` | 改善前後對照：依序測兩個 git 版本並畫出對照圖 |
 | `monitor.py` | 伺服器資源監控 |
 | `analyze.py` | 統計穩定期結果，輸出總表與 `summary.json` |
 | `chart.py` | 單次測試的容量圖 |
@@ -67,6 +68,12 @@ cd test
 
 ```bash
 BURST_LEVELS="50" REAL_LEVELS="500 1000" HOLD=30 ./run_suite.sh 試跑
+```
+
+改了程式之後，想比較改善前後的效果，用 `run_ab.sh` 指定兩個 git 版本。每個版本都會從重建資料庫、重新部署、重啟 Tomcat 開始，跑完同一套測試後畫出對照圖：
+
+```bash
+./run_ab.sh 15a23fe 1acd652 連線池      # 結果在 results/連線池_before、_after、_compare
 ```
 
 `config.sh` 裡的設定都可以用環境變數覆寫，例如 4 核心機器上預設是伺服器用 0–2 號核心、壓測工具用 3 號核心。要讓壓測工具用兩顆核心時：
