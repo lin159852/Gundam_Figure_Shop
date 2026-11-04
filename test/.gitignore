@@ -1,0 +1,5 @@
+# setup.sh 下載的 Tomcat 與 Python 虛擬環境
+.work/
+# run_suite.sh 的原始輸出(逐筆請求紀錄很大)；整理過的結果放在 reports/
+results/
+__pycache__/
