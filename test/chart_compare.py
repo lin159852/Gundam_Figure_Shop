@@ -46,11 +46,22 @@ def pair(ax, xb, yb, xa, ya, fmt):                                              
         end_label(ax, xb[-1], yb[-1], fmt(yb[-1]))
 
 
-def xaxis(ax, xs, label):                                                        # 橫軸刻度用所有測過的人數
-    ax.set_xticks(sorted(set(xs)))
+def xaxis(ax, xs, label):                                                        # 橫軸刻度用所有測過的人數，文字會重疊的刻度就不顯示
+    ticks = sorted(set(xs))
+    ax.set_xticks(ticks)
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
     ax.tick_params(axis="x", labelsize=10)
     ax.set_xlabel(label, color=INK2, fontsize=12, labelpad=8)
+    fig.canvas.draw()                                                            # 先畫一次才能量出每個刻度文字的位置
+    renderer = fig.canvas.get_renderer()
+    labels = dict(zip(ticks, ax.get_xticklabels()))                              # 刻度值 → 刻度文字物件
+    kept = []                                                                    # 已決定要顯示的刻度文字範圍(像素)
+    for t in sorted(ticks, key=lambda v: (v % 1000 != 0, v % 500 != 0, v)):      # 優先保留整千、整五百的刻度
+        box = labels[t].get_window_extent(renderer)
+        if any(box.x0 < k1 + 6 and box.x1 > k0 - 6 for k0, k1 in kept):          # 跟已保留的文字距離不到 6 像素就隱藏
+            labels[t].set_visible(False)
+        else:
+            kept.append((box.x0, box.x1))
 
 
 def titles(title):                                                               # 整張圖的標題與副標題
@@ -67,11 +78,10 @@ fig, axes = plt.subplots(3, 1, figsize=(10, 11.5), sharex=True,
                          gridspec_kw={"height_ratios": [1.25, 1, 1], "hspace": 0.38})
 
 ax = axes[0]                                                                     # ① p95 回應時間
-style(ax, "回應時間 p95（95% 的請求比這快）")
+style(ax, "回應時間 p95（橫線＝1 秒順暢標準）")                                  # 標準線的說明放在標題，避免文字被資料線穿過
 p95b, p95a = [max(s["p95"], 1) for s in rb], [max(s["p95"], 1) for s in ra]
-log = latency_axis(ax, min(p95b + p95a), max(p95b + p95a))                       # 兩邊一起決定刻度範圍
+latency_axis(ax, min(p95b + p95a), max(p95b + p95a))                             # 兩邊一起決定刻度範圍(含 1 秒標準線)
 pair(ax, xb, p95b, xa, p95a, fmt_ms)
-ax.text(min(xb + xa), 1000 * (1.12 if log else 1.02), "1 秒（順暢標準）", color=INK2, fontsize=11, va="bottom")
 legend(ax)
 
 ax = axes[1]                                                                     # ② 錯誤率

@@ -1,0 +1,10 @@
+warmup users=100 ramp=2s hold=40s think=0.5-1.5s start=1793819629 end=1793819674
+burst25 users=25 ramp=1s hold=45s think=0-0s start=1793819674 end=1793819723
+burst50 users=50 ramp=1s hold=45s think=0-0s start=1793819728 end=1793819777
+burst100 users=100 ramp=1s hold=45s think=0-0s start=1793819783 end=1793819832
+burst200 users=200 ramp=2s hold=45s think=0-0s start=1793819837 end=1793819887
+real250 users=250 ramp=3s hold=60s think=3-8s start=1793819892 end=1793819958
+real500 users=500 ramp=5s hold=60s think=3-8s start=1793819968 end=1793820036
+real750 users=750 ramp=8s hold=60s think=3-8s start=1793820046 end=1793820117
+real1000 users=1000 ramp=10s hold=60s think=3-8s start=1793820127 end=1793820200
+real1500 users=1500 ramp=15s hold=60s think=3-8s start=1793820210 end=1793820288
