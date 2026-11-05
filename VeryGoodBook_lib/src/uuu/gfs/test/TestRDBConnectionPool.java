@@ -1,8 +1,10 @@
 package uuu.gfs.test;
 
 import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.util.ResourceBundle;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -33,7 +35,23 @@ public class TestRDBConnectionPool {
 		}
 	}
 
+	//其他程式(例如正在執行的Tomcat，它也有自己的連線池)目前佔用的MySQL連線數
+	//不經過RDBConnection，直接用DriverManager開一條連線來查，查完扣掉自己這一條
+	static long othersConnected() throws Exception {
+		ResourceBundle bundle = ResourceBundle.getBundle("uuu.gfs.service.mysql_jdbc"); //跟RDBConnection讀同一份連線設定
+		Class.forName(bundle.getString("jdbc.driver"));                            //載入JDBC Driver
+		try (Connection c = DriverManager.getConnection(bundle.getString("jdbc.url"),
+				bundle.getString("jdbc.userid"), bundle.getString("jdbc.pwd"));       //直接開一條連線，不經過連線池
+				Statement st = c.createStatement();
+				ResultSet rs = st.executeQuery("SHOW GLOBAL STATUS LIKE 'Threads_connected'")) {
+			rs.next();
+			return rs.getLong(2) - 1;                                             //MySQL目前的總連線數，扣掉這一條自己開的
+		}
+	}
+
 	public static void main(String[] args) throws Exception {
+		//一定要在第一次用到RDBConnection之前量：RDBConnection一載入就會建立連線池，先佔用initialSize條連線
+		long others = othersConnected();                                          //測試開始前，其他程式已佔用的連線數(第5項要扣掉)
 		boolean pooled = RDBConnection.isPooled();                                //目前是否使用連線池
 		System.out.println("目前模式: " + (pooled ? "連線池" : "每次新建連線(找不到Tomcat連線池元件)"));
 
@@ -91,8 +109,10 @@ public class TestRDBConnectionPool {
 		pool.awaitTermination(2, TimeUnit.MINUTES);                               //等全部做完
 		check(errors.get() == 0, "4. 100個執行緒同時查詢2,000次，錯誤 " + errors.get() + " 次");
 		if (pooled) {
-			long connected = status("Threads_connected");                         //目前MySQL上的連線數
-			check(connected <= 55, "5. 併發後MySQL連線數 " + connected + " 條，沒有超過連線池上限50(+監控用連線)");
+			long connected = status("Threads_connected");                         //目前MySQL上的總連線數(包含其他程式的)
+			long mine = connected - others;                                       //扣掉測試前其他程式佔用的，剩下的才是這支測試的連線池開的
+			check(mine <= 55, "5. 併發後這支測試佔用MySQL連線 " + mine + " 條(MySQL共 " + connected + " 條，扣掉測試前其他程式的 " + others
+					+ " 條)，沒有超過連線池上限50(+5條誤差，給測試期間其他程式新開的連線)");
 		} else { skip++; System.out.println("SKIP 5. 連線數上限(沒有連線池)"); }
 
 		RDBConnection.closePool();                                                //關閉連線池，程式才能正常結束
