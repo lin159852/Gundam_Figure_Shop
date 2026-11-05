@@ -84,7 +84,9 @@ grep -q "smtp.gmail.com" /etc/hosts || {                                        
   echo "127.0.0.1 smtp.gmail.com" >> /etc/hosts ||                               # 把 smtp.gmail.com 指到本機(給還把它寫死在程式碼裡的舊版本用)
     { echo "無法修改 /etc/hosts(需要 root 權限)，網站寄的信會送不出去"; exit 1; }
 }
-pkill -f "[s]mtp_sink.py" && sleep 1 || true                                     # 停掉舊的收信伺服器(方括號讓 pkill 不會比對到自己這一行)；沒有在跑也沒關係
+pkill -f "^$VENV/bin/python $TEST_DIR/smtp_sink.py" && sleep 1 || true           # 停掉舊的收信伺服器；沒有在跑也沒關係
+# 用 ^ 只比對「命令列開頭就是用虛擬環境的 python 執行 smtp_sink.py」的行程。不能只比對檔名：
+# 命令列裡剛好提到 smtp_sink.py 的其他程式(例如正在執行這支腳本的 shell)也會被一起殺掉
 mkdir -p "$MAILBOX" && rm -f "$MAILBOX"/mail_*.eml                               # 清空信箱，回到初始狀態
 (setsid "$VENV/bin/python" "$TEST_DIR/smtp_sink.py" "$MAILBOX" > "$SINK_LOG" 2>&1 < /dev/null &)  # 在背景啟動收信伺服器，setsid 讓它在這支腳本結束後繼續執行
 for _ in $(seq 1 10); do (exec 3<>/dev/tcp/127.0.0.1/587) 2>/dev/null && break; sleep 1; done  # 每秒試連一次 587 連接埠，最多等 10 秒
