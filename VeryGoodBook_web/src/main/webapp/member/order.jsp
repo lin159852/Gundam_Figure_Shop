@@ -85,7 +85,7 @@
 					<tr>
 						<td><%= orderItem.getProductId() %></td>
 						<td>
-							<img src="<%= orderItem.getPhotoUrl() %>">
+							<img src="<%= orderItem.isAbsUrl()?"":"../" %><%= orderItem.getPhotoUrl() %>"> <%-- 這頁在/member/底下，相對路徑的照片要加../(同cart.jsp) --%>
 							<div class=productdata><%= orderItem.getProductName() %>
 												<br><%= orderItem.getSpecName() %>
 												<br><%= orderItem.getColorName() %></div>

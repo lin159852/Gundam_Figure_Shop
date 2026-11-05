@@ -58,6 +58,12 @@ public class OrderItem {
 	public String getPhotoUrl() {
 		return theProduct.getPhotoUrl();
 	}
+	//產品照片網址是否為絕對路徑，判斷規則同CartItem.isAbsUrl()
+	//order.jsp在/member/底下，相對路徑的照片(如images/xxx.png)要在前面加"../"才找得到，絕對路徑則直接使用
+	public boolean isAbsUrl() {
+		String url = getPhotoUrl(); //產品照片網址
+		return (url!=null && ((url.indexOf("://")>0) || (url.indexOf("//")==0) || (url.indexOf("/")==0))); //含有://(如https://...)、//開頭或/開頭都算絕對路徑
+	}
 	public double getAmount() {
 		return tradePrice * quantity;
 	}
