@@ -62,6 +62,9 @@ public class MailService {
         props.put("mail.smtp.auth", "true");                 //寄信前要先用帳號密碼登入
         props.put("mail.smtp.starttls.enable", "true");      //伺服器支援時改用加密連線(Gmail的587連接埠需要)
         props.put("mail.smtp.port", port);                   //SMTP連接埠
+        props.put("mail.smtp.connectiontimeout", "10000");   //連線到SMTP伺服器最多等10秒(單位毫秒)，連不上就算寄信失敗；JavaMail預設是無限等待，頁面會一直卡住
+        props.put("mail.smtp.timeout", "10000");             //等待SMTP伺服器回應最多10秒
+        props.put("mail.smtp.writetimeout", "10000");        //送出信件資料最多10秒
 
         //以下是原本程式就有的IMAP(讀信)設定，寄信時用不到，照原樣保留
         props.put("mail.imap.ssl.enable", "true"); // required for Gmail
@@ -259,7 +262,8 @@ public class MailService {
     }
 
     //忘記密碼功能: 寄送重設密碼信，to=收件者email、token=重設密碼憑證(組進信中連結)，由ForgotPasswordServlet呼叫
-    public static void sendResetPasswordMail(String to, String token) {
+    //回傳true代表信已寄出；false代表沒寄成(沒有寄信設定或SMTP伺服器出錯，原因記錄在log)，ForgotPasswordServlet據此提示使用者
+    public static boolean sendResetPasswordMail(String to, String token) {
         if (to == null)
             throw new IllegalArgumentException("email不得為null");  //沒有收件者無法寄信
         if (token == null)
@@ -269,7 +273,7 @@ public class MailService {
         //SMTP伺服器與寄件帳號改從mail.properties讀取(不再寫死在程式碼裡)，三個寄信方法共用createSession()
         Session session = createSession();
         if (session == null) {
-            return; //沒有寄信設定: 原因已記錄在log，略過寄信，網站其他功能照常運作
+            return false; //沒有寄信設定(原因已記錄在log): 回傳false讓頁面提示寄信失敗，而不是顯示已寄出
         }
         try {
             // 以下建立message物件作為mail的內容
@@ -330,11 +334,13 @@ public class MailService {
             Transport.send(message);
 
             System.out.println("Sent message successfully....");
+            return true; //寄出成功
         } catch (Exception ex) {
             System.out.println("ex = " + ex);
             if (ex.getCause() != null) {
                 System.out.println("ex.getCause():" + ex.getCause());
             }
+            return false; //寄信失敗(例如帳密錯誤、連不上SMTP伺服器、等待逾時)，錯誤已印在log
         }
     }
 }

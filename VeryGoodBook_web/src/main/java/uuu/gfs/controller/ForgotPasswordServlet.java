@@ -73,13 +73,18 @@ public class ForgotPasswordServlet extends HttpServlet {
 				String token = cService.requestResetPassword(id, email);
 
 				//寄送重設密碼信，信中連結為 http://host:8080/gfs/reset_password.do?token=xxx
-				MailService.sendResetPasswordMail(email, token);
+				boolean sent = MailService.sendResetPasswordMail(email, token); //true: 已寄出；false: 沒寄成(沒有寄信設定或SMTP伺服器出錯)
 
-				//3-1. 轉交(forward)成功的jsp回應
-				request.setAttribute("email", email); //把email放入request scope讓成功頁顯示"信已寄至xxx"
-				RequestDispatcher dispatcher = request.getRequestDispatcher("forgot_password_ok.jsp");
-				dispatcher.forward(request, response);
-				return; //轉交後立刻return，避免繼續往下執行3-2的失敗轉交
+				if(sent) {
+					//3-1. 轉交(forward)成功的jsp回應
+					request.setAttribute("email", email); //把email放入request scope讓成功頁顯示"信已寄至xxx"
+					RequestDispatcher dispatcher = request.getRequestDispatcher("forgot_password_ok.jsp");
+					dispatcher.forward(request, response);
+					return; //轉交後立刻return，避免繼續往下執行3-2的失敗轉交
+				}
+				//寄信失敗: 不能顯示"已寄出"，改回表單頁提示使用者(詳細原因已由MailService記錄在log)
+				this.log("重設密碼信寄送失敗, 帳號:" + id); //For admin
+				errors.add("系統暫時無法寄出重設密碼信，請稍後再試，或聯絡管理員"); //For user 往下執行3-2，轉交回表單頁顯示這個訊息
 			}catch(VGBException e) {
 				this.log(e.getMessage(), e); //For admin 系統層錯誤(如DB連不上)記錄到server log
 				errors.add(e.getMessage()+", 請聯絡管理員");
