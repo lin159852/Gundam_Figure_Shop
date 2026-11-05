@@ -22,7 +22,12 @@ class CustomersDAO {
 	private static final String BAN_STATUS;
 	private static final String EVENT_SCHEDULER_ON;
 	private static final String CANCEL_BAN_TIMER;
-	
+	private static final String EXPIRE_OLD_RESET_TOKENS;   //忘記密碼: 讓同一會員先前的token全部失效
+	private static final String INSERT_RESET_TOKEN;        //忘記密碼: 新增一筆重設密碼憑證(token)
+	private static final String SELECT_VALID_RESET_TOKEN;  //忘記密碼: 用token查出會員id(同時檢查未使用且未過期)
+	private static final String UPDATE_PASSWORD_BY_TOKEN;  //忘記密碼: 更新會員密碼
+	private static final String UPDATE_RESET_TOKEN_USED;   //忘記密碼: 將token標記為已使用
+
 	static {
 			ResourceBundle bundle = ResourceBundle.getBundle("uuu.gfs.service.mysql_jdbc");
 			SELECT_CUSTOMER_BY_ID = bundle.getString("jdbc.select_customer_by_id"); //密碼在CustomerService中確認
@@ -33,6 +38,11 @@ class CustomersDAO {
 			BAN_STATUS = bundle.getString("jdbc.ban_status");
 			EVENT_SCHEDULER_ON = bundle.getString("jdbc.event_scheduler_on");
 			CANCEL_BAN_TIMER = bundle.getString("jdbc.cancel_ban_timer");
+			EXPIRE_OLD_RESET_TOKENS = bundle.getString("jdbc.expire_old_reset_tokens");
+			INSERT_RESET_TOKEN = bundle.getString("jdbc.insert_reset_token");
+			SELECT_VALID_RESET_TOKEN = bundle.getString("jdbc.select_valid_reset_token");
+			UPDATE_PASSWORD_BY_TOKEN = bundle.getString("jdbc.update_password_by_token");
+			UPDATE_RESET_TOKEN_USED = bundle.getString("jdbc.update_reset_token_used");
 	}
 	
 	Customer selectCustomerById(String id_email_phone) throws VGBException {
@@ -360,7 +370,93 @@ class CustomersDAO {
 				throw new VGBException("會員狀態變更失敗", e);
 			}
 	}
-	
-	
-	
+
+
+
+	//忘記密碼功能: 將會員這次申請的token寫入password_reset_tokens資料表，由CustomerService.requestResetPassword()呼叫
+	void insertResetToken(String token, String customerId, int validMinutes) throws VGBException {
+		try(
+				//1. 載入JDBC   2. 建立連線
+				Connection connection = RDBConnection.getConnection();
+				//3. 建立Statement指令物件，改用PreparedStatement以避免SQL Injection攻擊
+				PreparedStatement pstmt1 = connection.prepareStatement(EXPIRE_OLD_RESET_TOKENS); //讓同一會員先前申請的token全部失效，確保一個會員同時只有最新的連結有效
+				PreparedStatement pstmt2 = connection.prepareStatement(INSERT_RESET_TOKEN);      //新增這次申請的token
+		) {
+				//3.1 傳入?的值至pstmt1
+				pstmt1.setString(1, customerId); //第1個?: 會員id，這位會員先前申請的token都要失效
+
+				//4.1 執行UPDATE指令，把該會員舊的token全部標記為used=1
+				pstmt1.executeUpdate();
+
+				//3.2 傳入?的值至pstmt2
+				pstmt2.setString(1, token);      //第1個?: 32碼亂數token(由CustomerService產生)
+				pstmt2.setString(2, customerId); //第2個?: 申請重設密碼的會員id
+				pstmt2.setInt(3, validMinutes);  //第3個?: 有效分鐘數，由資料庫以DATE_ADD(NOW(), INTERVAL ? MINUTE)算出到期時間expires_at
+
+				//4.2 執行INSERT指令，寫入這筆新的重設密碼憑證
+				pstmt2.executeUpdate();
+			} catch (SQLException e) {
+				throw new VGBException("新增重設密碼憑證失敗", e); //包成自訂的checked exception往上丟給Service層處理
+			}
+	}
+
+
+
+	//忘記密碼功能: 用token查出會員id，SQL的WHERE同時過濾used=0(未使用)且expires_at>NOW()(未過期)，查無資料回傳null代表連結無效
+	String selectCustomerIdByValidResetToken(String token) throws VGBException {
+		try(
+				//1. 載入JDBC   2. 建立連線
+				Connection connection = RDBConnection.getConnection();
+				//3. 建立Statement指令物件，改用PreparedStatement以避免SQL Injection攻擊
+				PreparedStatement pstmt = connection.prepareStatement(SELECT_VALID_RESET_TOKEN); //查詢未使用且未過期的token
+		) {
+				//3.1 傳入?的值
+				pstmt.setString(1, token); //第1個?: 使用者從信中連結帶來的token
+				try(
+					//4. 執行SELECT指令
+					ResultSet rs = pstmt.executeQuery();
+				){
+					String customerId = null; //預設null，代表token無效或已過期
+					//5. 處理rs中得到的結果(token是主鍵，最多只會有一筆)
+					while(rs.next()) {
+						customerId = rs.getString("customer_id"); //取出這個token所屬的會員id
+					}
+					//6. close各物件靠try-with-resources的自動finally子句關閉，回傳會員id(查無資料則為null)
+					return customerId;
+				}
+			} catch (SQLException e) {
+				throw new VGBException("查詢重設密碼憑證失敗", e); //包成自訂的checked exception往上丟給Service層處理
+			}
+	}
+
+
+
+	//忘記密碼功能: 更新會員新密碼並讓token作廢(一個連結只能重設一次)，由CustomerService.resetPassword()呼叫
+	void updatePasswordByResetToken(String customerId, String newPassword, String token) throws VGBException {
+		try(
+				//1. 載入JDBC   2. 建立連線
+				Connection connection = RDBConnection.getConnection();
+				//3. 建立Statement指令物件，改用PreparedStatement以避免SQL Injection攻擊
+				PreparedStatement pstmt1 = connection.prepareStatement(UPDATE_PASSWORD_BY_TOKEN); //更新會員密碼
+				PreparedStatement pstmt2 = connection.prepareStatement(UPDATE_RESET_TOKEN_USED);  //將token標記為已使用
+		) {
+				//3.1 傳入?的值至pstmt1
+				pstmt1.setString(1, newPassword); //第1個?: 使用者輸入的新密碼
+				pstmt1.setString(2, customerId);  //第2個?: 會員id(由selectCustomerIdByValidResetToken()以token查出，不信任使用者輸入)
+
+				//4.1 執行UPDATE指令，把customers資料表的密碼改成新密碼
+				pstmt1.executeUpdate();
+
+				//3.2 傳入?的值至pstmt2
+				pstmt2.setString(1, token); //第1個?: 這次使用的token
+
+				//4.2 執行UPDATE指令，把token標記為used=1，之後同一連結再點就會被selectCustomerIdByValidResetToken()判定無效
+				pstmt2.executeUpdate();
+			} catch (SQLException e) {
+				throw new VGBException("重設密碼失敗", e); //包成自訂的checked exception往上丟給Service層處理
+			}
+	}
+
+
+
 }

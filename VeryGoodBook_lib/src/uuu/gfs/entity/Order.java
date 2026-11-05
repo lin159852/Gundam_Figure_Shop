@@ -12,6 +12,7 @@ public class Order {
 	private int id;                //PKey, AutoIncrement
 	private Customer member;       //required
 	private int tradeStatus;       //required, 0:新訂單, 1:已轉帳, 2:已付款, 3:已出貨, 4:已送達, 5:已簽收, 6:已完成
+	private static final String[] TRADE_STATUS_STRINGS = {"新訂單", "已轉帳", "已付款", "已出貨", "已送達", "已簽收", "已完成"}; //tradeStatus 0~6的中文說明(順序同上一行)，getTradeStatusString()使用
 	private LocalDate createdDate; //required
 	private LocalTime createdTime; //required
 	
@@ -74,7 +75,8 @@ public class Order {
 		return id;
 	}
 	public String getIdString(String contextPath) {
-		return String.format("%s%s%02d%06d", contextPath.toUpperCase(), createdDate.getYear(), createdDate.getMonthValue(), this.id);
+		String prefix = contextPath.replace("/", "").toUpperCase(); //contextPath是"/gfs"，先去掉斜線再轉大寫，訂單編號才會是GFS開頭，而不是/GFS開頭
+		return String.format("%s%s%02d%06d", prefix, createdDate.getYear(), createdDate.getMonthValue(), this.id); //字首+年+2位數月份+6位數訂單id，例如GFS202611000023
 	}
 	public void setId(int id) {
 		this.id = id;
@@ -90,6 +92,16 @@ public class Order {
 	}
 	public void setTradeStatus(int tradeStatus) {
 		this.tradeStatus = tradeStatus;
+	}
+	/**
+	 * 取得交易狀態的中文說明，給order.jsp與orders_history.jsp顯示用
+	 * @return 例如tradeStatus為0時回傳"新訂單"、2時回傳"已付款"；不在0~6範圍內時回傳"未知狀態(代碼)"
+	 */
+	public String getTradeStatusString() {
+		if(tradeStatus>=0 && tradeStatus<TRADE_STATUS_STRINGS.length) { //狀態代碼在已定義的0~6範圍內
+			return TRADE_STATUS_STRINGS[tradeStatus]; //用代碼當索引取出對應的中文說明
+		}
+		return "未知狀態(" + tradeStatus + ")"; //資料庫出現沒有定義的代碼時，至少把代碼顯示出來方便追查
 	}
 	public LocalDate getCreatedDate() {
 		return createdDate;

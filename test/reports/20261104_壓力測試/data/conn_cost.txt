@@ -1,0 +1,2 @@
+每次新開連線       每次 7.69 ms，CPU：MySQL 2.59 ms + Java 10.58 ms = 13.17 ms
+重用同一條連線      每次 0.17 ms，CPU：MySQL 0.10 ms + Java 0.20 ms = 0.30 ms

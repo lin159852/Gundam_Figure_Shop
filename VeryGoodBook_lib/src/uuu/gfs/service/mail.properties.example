@@ -1,0 +1,16 @@
+# 寄信設定範本(MailService 使用)
+# 使用方式：把這個檔案複製一份，改名為 mail.properties(放在同一個資料夾)，再把下面的值換成真正的寄信帳號與密碼。
+# mail.properties 已列在 repo 根目錄的 .gitignore，不會被提交到 GitHub；這個 .example 檔只放假值，會進版控。
+# 改完要重新啟動 Tomcat(或讓 Eclipse 重新發佈網站)才會生效。
+# 沒有 mail.properties 時網站照常運作，只是不會寄出任何信，Tomcat 的 log 會出現「找不到設定檔mail.properties」。
+
+# SMTP 伺服器與連接埠(Gmail 是 smtp.gmail.com 與 587)
+mail.smtp.host=smtp.gmail.com
+mail.smtp.port=587
+
+# 寄件帳號
+mail.username=your_account@gmail.com
+
+# 寄件帳號的密碼。Gmail 不能填登入密碼，要填「應用程式密碼」：
+# 先開啟 Google 帳戶的兩步驟驗證，再到 https://myaccount.google.com/apppasswords 建立，會得到 16 個英文字母
+mail.password=your_16_letter_app_password

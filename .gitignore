@@ -38,3 +38,6 @@ build/
 
 # Claude Code local config
 .claude/
+
+# 寄信帳號密碼：從同資料夾的 mail.properties.example 複製後填入真正的值，不能進版控
+VeryGoodBook_lib/src/uuu/gfs/service/mail.properties

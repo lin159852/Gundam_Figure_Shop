@@ -48,13 +48,13 @@
 				<div>
 					<div>
 						<label>訂單編號:</label> <%=order.getIdString(request.getContextPath()) %>
-						<label>狀態:</label> 已付款
+						<label>狀態:</label> <%= order.getTradeStatusString() %> <%-- 依trade_status顯示(新訂單、已轉帳、已付款...)，以前寫死成"已付款" --%>
 					</div>
 					<div>
 						<label>下單時間:</label> <%= order.getCreatedDate() %> <%= order.getCreatedTime() %> 
 					</div>
 					<div>
-						<label>付款/貨運:</label> <%= order.getPaymentType().getDescription() %> <%= order.getShippingType().getDescription() %>轉帳 宅配
+						<label>付款/貨運:</label> <%= order.getPaymentType().getDescription() %> <%= order.getShippingType().getDescription() %>
 						<% if(PaymentType.ATM==order.getPaymentType() && order.getTradeStatus()==0){ %>
 						<a href='atm_transfered.jsp?orderId=<%= order.getId()%>'>已轉帳通知</a>
 						<% } %>
@@ -85,7 +85,7 @@
 					<tr>
 						<td><%= orderItem.getProductId() %></td>
 						<td>
-							<img src="<%= orderItem.getPhotoUrl() %>">
+							<img src="<%= orderItem.isAbsUrl()?"":"../" %><%= orderItem.getPhotoUrl() %>"> <%-- 這頁在/member/底下，相對路徑的照片要加../(同cart.jsp) --%>
 							<div class=productdata><%= orderItem.getProductName() %>
 												<br><%= orderItem.getSpecName() %>
 												<br><%= orderItem.getColorName() %></div>

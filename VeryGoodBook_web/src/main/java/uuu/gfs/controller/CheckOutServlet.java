@@ -21,6 +21,7 @@ import uuu.gfs.entity.ShoppingCart;
 import uuu.gfs.exception.StockShortageException;
 import uuu.gfs.exception.VGBDataInvalidException;
 import uuu.gfs.exception.VGBException;
+import uuu.gfs.service.MailService;
 import uuu.gfs.service.OrderService;
 
 /**
@@ -110,7 +111,7 @@ public class CheckOutServlet extends HttpServlet {
 				order.add(cart);
 				oService.checkOut(order);
 				
-				//3.1 forward TO check_out_ok.jsp
+				//3.1 結帳成功: 一般付款redirect TO check_out_ok.jsp，信用卡forward TO /WEB-INF/credit_card.jsp
 				session.removeAttribute("cart"); //結帳完成將購物車移除以免使用者重複結帳
 				session.removeAttribute("key");  //結帳完成將資格認證移除以免使用者憑一把key多次購買
 				session.setAttribute("order", order);
@@ -121,7 +122,17 @@ public class CheckOutServlet extends HttpServlet {
 					return;
 				}
 				//信用卡處理程式結束
-				request.getRequestDispatcher("check_out_ok.jsp").forward(request, response);
+
+				//寄出訂購成功通知信(信用卡訂單要等付款完成，改由CreditCardCallBackServlet寄出)
+				try {
+					MailService.sendCheckOutSuccess(member.getEmail(), order.getId()); //寄到會員的email，信中附查詢這筆訂單的連結
+				}catch(RuntimeException e) {
+					this.log("訂購成功通知信寄送失敗, 訂單編號:" + order.getId(), e); //For admin 寄信失敗不影響已成立的訂單，只記錄到server log，不能落到下面的catch變成"結帳失敗"
+				}
+
+				//外部轉址(redirect)而不是轉交(forward): 網址會變成check_out_ok.jsp，
+				//使用者按重新整理只會重新顯示成功頁，不會再送出一次訂單，也不會再寄一次信
+				response.sendRedirect("check_out_ok.jsp");
 				return;
 			} catch (VGBDataInvalidException e) {
 				errors.add(e.getMessage());
