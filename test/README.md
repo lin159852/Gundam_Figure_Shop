@@ -121,4 +121,4 @@ DUMP=Dump20250116 ./preview.sh  # 換一份資料
 - Tomcat 的 `ROOT` 換成預覽首頁
 - Tomcat 的 8080 連接器加上 `proxyName="127.0.0.1"`：`ConvertToIPAddressFilter` 看到網址是 `localhost` 或主機名稱時，會轉址到伺服器的 IP，從預覽窗格連不到那個 IP
 
-已知限制：信用卡付款（外部 OPay 測試站）與超商取貨（外部超商門市地圖）無法完成。另外，網站本身的結帳流程送出訂單後會停在 HTTP 405 錯誤頁，訂購成功通知信也寄不出去（訂單其實已成立）。原因是 `check_out_ok.jsp` 自動送出寄信表單時，送到只接受 POST 的 `check_out.do`。
+已知限制：信用卡付款（外部 OPay 測試站）與超商取貨（外部超商門市地圖）無法完成。

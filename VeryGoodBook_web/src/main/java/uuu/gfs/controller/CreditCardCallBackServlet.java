@@ -9,6 +9,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import uuu.gfs.entity.Customer;
 import uuu.gfs.exception.VGBException;
+import uuu.gfs.service.MailService;
 import uuu.gfs.service.OrderService;
 
 /**
@@ -50,7 +51,16 @@ public class CreditCardCallBackServlet extends HttpServlet {
 	    } catch (VGBException ex) {
 	        this.log("信用卡授權發生錯誤", ex);
 	    }
-	
+
+	    // 寄出訂購成功通知信: 信用卡訂單在付款流程回到這裡後才寄(一般付款由CheckOutServlet寄出)
+	    if (orderId != null && member != null) { //orderId在步驟1已從session移除，重複回到這個網址時就不會再寄一次
+	        try {
+	            MailService.sendCheckOutSuccess(member.getEmail(), Integer.parseInt(orderId)); //寄到會員的email，信中附查詢這筆訂單的連結
+	        } catch (RuntimeException e) {
+	            this.log("訂購成功通知信寄送失敗, 訂單編號:" + orderId, e); //寄信失敗不影響已成立的訂單，只記錄到server log
+	        }
+	    }
+
 	    // 3. redirect to /member/orders_history.jsp (或"/member/order.jsp?orderId=" + orderId)
 	    response.sendRedirect(request.getContextPath() + "/member/check_out_ok.jsp"); //注意要有[歷史訂單]，而且要改成你的[歷史訂單]檔名，但我改成完成結帳畫面
 	}
