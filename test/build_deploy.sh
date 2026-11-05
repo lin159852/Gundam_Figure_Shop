@@ -33,6 +33,7 @@ if ! javac -encoding UTF-8 --release 11 -nowarn -d "$APP/WEB-INF/classes" \
 fi
 rm -f "$JAVAC_LOG"                                                               # 編譯成功就刪掉暫存訊息檔
 cp "$SRC/VeryGoodBook_lib/src/uuu/gfs/service/mysql_jdbc.properties" "$APP/WEB-INF/classes/uuu/gfs/service/"  # 資料庫連線設定檔要放在 classes 裡才讀得到
+# 寄信設定 mail.properties 刻意不複製：測試部署不使用真正的寄信帳號，沒有它時網站照常運作、只是不寄信(預覽環境由 preview.sh 另外放一份指向本機收信伺服器的設定)
 mkdir -p "$APP/WEB-INF/classes/ftl" && cp "$SRC/VeryGoodBook_web/src/main/java/ftl/"* "$APP/WEB-INF/classes/ftl/"  # 寄信用的 FreeMarker 模板
 cp "$SRC/VeryGoodBook_web/src/main/java/"*.xml "$APP/WEB-INF/classes/" 2>/dev/null || true  # 金流設定檔(AllPay)
 

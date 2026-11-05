@@ -94,7 +94,7 @@ SERVER_CPUS=0-1 LOADGEN_CPUS=2-3 LOCUST_PROCESSES=2 ./run_suite.sh 我的測試
   - session cookie 的 SameSite 改成 Lax
   - 加一個讀取驗證碼答案的 `zzz_captcha_peek.jsp`
 
-  **這三項都不能用在正式環境。**
+  **這三項都不能用在正式環境。** 另外，寄信設定 `mail.properties` 不會被部署（測試環境不使用真正的寄信帳號），網站照常運作，只是不寄信。
 - 壓測工具和網站在同一台機器上，用 CPU 核心隔開。如果某一級的 `locust_*.log` 出現「CPU usage above 90%」，代表壓測工具本身也忙不過來，那一級的數字會比較粗略。
 - 原始的逐筆請求紀錄（`results/` 底下）很大，不進版控。報告資料夾只保存整理過的統計資料。
 - 執行過 `preview.sh` 之後要做壓力測試，先執行 `build_deploy.sh` 換回壓測用的部署（`run_ab.sh` 會自動做；直接跑 `run_suite.sh` 不會）。
@@ -111,13 +111,16 @@ DUMP=Dump20250116 ./preview.sh  # 換一份資料
 
 打開 `http://<主機>:8080/` 是預覽首頁，列出資料庫裡的測試帳號（含能不能登入）與操作提醒；網站在 `/gfs/`。每次執行都會把資料庫與測試信箱還原成初始狀態。
 
-網站寄出的信（例如忘記密碼的重設密碼信）不會真的寄出。`preview.sh` 把 `smtp.gmail.com` 指到本機（寫進 `/etc/hosts`，需要 root），由 `smtp_sink.py` 收下，存成 `.work/mailbox/` 裡的 `.eml` 檔。測試信箱頁 `/gfs/zzz_mailbox.jsp` 會把信顯示出來，信裡的連結可以直接點。
+網站寄出的信（例如重設密碼信、訂購成功通知信）不會真的寄出。`preview.sh` 在部署副本放一份寄信設定 `mail.properties`，把 SMTP 伺服器指到本機的 `smtp_sink.py`，信會存成 `.work/mailbox/` 裡的 `.eml` 檔。測試信箱頁 `/gfs/zzz_mailbox.jsp` 會把信顯示出來，信裡的連結可以直接點。
+
+另外也把 `smtp.gmail.com` 指到本機（寫進 `/etc/hosts`，需要 root）。舊版本的 `MailService` 把 Gmail 的伺服器與帳密寫死在程式碼裡，預覽那些版本時，信一樣會被攔下，不會用真的帳號寄出。
 
 跟壓測用的部署相比，預覽環境的部署副本做了這些調整（同樣不會動到 repo 的原始碼）：
 
 - session cookie 恢復 `Secure`，並加上 `SameSite=None` 與 `Partitioned`：預覽網址是 HTTPS，畫面也可能嵌在別的網站裡顯示，瀏覽器只收這種 cookie
 - 拿掉讀取驗證碼答案的 `zzz_captcha_peek.jsp`
 - 加上測試信箱頁，並在共用頁尾放連結
+- 放一份指向本機測試收信伺服器的寄信設定 `mail.properties`
 - Tomcat 的 `ROOT` 換成預覽首頁
 - Tomcat 的 8080 連接器加上 `proxyName="127.0.0.1"`：`ConvertToIPAddressFilter` 看到網址是 `localhost` 或主機名稱時，會轉址到伺服器的 IP，從預覽窗格連不到那個 IP
 

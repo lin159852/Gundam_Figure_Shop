@@ -9,7 +9,8 @@
 #   3. 加上測試信箱 zzz_mailbox.jsp，並在每一頁的頁尾放連結              → 網站寄的信都攔在本機，從這一頁看信
 #   4. Tomcat 的 ROOT 換成預覽首頁                                       → 列出測試帳號與操作提醒
 #   5. Tomcat 的 8080 連接器加上 proxyName="127.0.0.1"                  → 不讓 ConvertToIPAddressFilter 把網址轉到預覽窗格連不到的 IP
-#   6. /etc/hosts 把 smtp.gmail.com 指到本機，並啟動 smtp_sink.py        → MailService 寫死寄到 smtp.gmail.com，這樣信會送進測試信箱而不會真的寄出
+#   6. 寄信設定 mail.properties 指到本機，並啟動 smtp_sink.py            → 網站寄的信都送進測試信箱，不會真的寄出
+#      /etc/hosts 也把 smtp.gmail.com 指到本機                          → 預覽舊版本時(MailService 還把 smtp.gmail.com 寫死在程式碼裡)，信一樣會被攔下
 # 執行後要做壓力測試時，先執行 build_deploy.sh 換回壓測用的部署(run_ab.sh 會自動做)。
 set -euo pipefail                                                                # 任何指令失敗就立刻停止
 source "$(dirname "$0")/config.sh"                                               # 載入共用設定(TOMCAT_HOME、VENV、db 函式等)
@@ -42,6 +43,13 @@ rm -f "$APP/zzz_captcha_peek.jsp"                                               
 sed "s|__MAILBOX_DIR__|$MAILBOX|" "$TEST_DIR/preview/zzz_mailbox.jsp" > "$APP/zzz_mailbox.jsp"  # 放上測試信箱頁，並填入信箱資料夾的位置
 sed -i 's|</footer>|\t<div class="footer-note"><a href="/gfs/zzz_mailbox.jsp">測試信箱</a>（預覽環境專用）</div>\n\t\t</footer>|' \
   "$APP/subviews/footer.jsp"                                                     # 在共用頁尾加上測試信箱的連結，每一頁都看得到
+cat > "$APP/WEB-INF/classes/uuu/gfs/service/mail.properties" <<'EOF'
+# preview.sh 產生的寄信設定：網站寄的信都送到本機的測試收信伺服器 smtp_sink.py(它不檢查帳號密碼，隨便填即可)
+mail.smtp.host=127.0.0.1
+mail.smtp.port=587
+mail.username=preview@localhost
+mail.password=preview
+EOF
 
 #5. 產生預覽首頁：把版本與資料庫裡的測試帳號填進 preview/ROOT_index.jsp
 rm -rf "$ROOT_APP" && mkdir -p "$ROOT_APP"                                       # 清掉 Tomcat 原本的歡迎頁
@@ -73,7 +81,7 @@ grep -q 'proxyName="127.0.0.1"' "$SERVER_XML" ||
 
 #7. 讓網站寄的信送進測試信箱
 grep -q "smtp.gmail.com" /etc/hosts || {                                         # 還沒設定過才加
-  echo "127.0.0.1 smtp.gmail.com" >> /etc/hosts ||                               # 把 smtp.gmail.com 指到本機
+  echo "127.0.0.1 smtp.gmail.com" >> /etc/hosts ||                               # 把 smtp.gmail.com 指到本機(給還把它寫死在程式碼裡的舊版本用)
     { echo "無法修改 /etc/hosts(需要 root 權限)，網站寄的信會送不出去"; exit 1; }
 }
 pkill -f "[s]mtp_sink.py" && sleep 1 || true                                     # 停掉舊的收信伺服器(方括號讓 pkill 不會比對到自己這一行)；沒有在跑也沒關係

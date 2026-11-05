@@ -5,7 +5,9 @@ import java.io.StringWriter;
 import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.MissingResourceException;
 import java.util.Properties;
+import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -32,37 +34,59 @@ import freemarker.template.TemplateExceptionHandler;
  */
 public class MailService {
 
+    //寄信設定檔: VeryGoodBook_lib/src/uuu/gfs/service/mail.properties(讀法同CustomersDAO讀mysql_jdbc.properties)
+    //這個檔案放真正的寄件帳號與密碼，已列在.gitignore不進版控；第一次使用時把同資料夾的mail.properties.example複製成mail.properties再填值
+    private static final String MAIL_CONFIG = "uuu.gfs.service.mail";
+
+    /**
+     * 讀取mail.properties，建立寄信用的Session(三個寄信方法共用)
+     * @return 設定齊全時回傳Session；找不到設定檔或缺少欄位時回傳null，呼叫端看到null就略過寄信
+     */
+    private static Session createSession() {
+        final String host, port, username, password; //SMTP伺服器、連接埠、寄件帳號、寄件帳號的密碼(Gmail要用應用程式密碼)
+        try {
+            ResourceBundle bundle = ResourceBundle.getBundle(MAIL_CONFIG); //從classpath讀取mail.properties
+            host = bundle.getString("mail.smtp.host").trim();              //trim(): 去掉設定值前後不小心多打的空白
+            port = bundle.getString("mail.smtp.port").trim();
+            username = bundle.getString("mail.username").trim();
+            password = bundle.getString("mail.password").trim();
+        } catch (MissingResourceException ex) { //找不到mail.properties，或檔案裡少了上面任一個欄位
+            String what = ex.getKey().isEmpty() ? "設定檔mail.properties" : "mail.properties裡的" + ex.getKey(); //getKey()是空字串代表整個檔案都找不到
+            Logger.getLogger(MailService.class.getName()).log(Level.SEVERE,
+                    "找不到" + what + "，這封信不會寄出。請把uuu/gfs/service/mail.properties.example複製成mail.properties並填入寄信帳號與密碼");
+            return null; //不丟出例外: 寄不了信不能讓註冊、結帳、忘記密碼等功能跟著出錯
+        }
+
+        Properties props = new Properties();                 //JavaMail的連線設定
+        props.put("mail.smtp.host", host);                   //SMTP伺服器
+        props.put("mail.smtp.auth", "true");                 //寄信前要先用帳號密碼登入
+        props.put("mail.smtp.starttls.enable", "true");      //伺服器支援時改用加密連線(Gmail的587連接埠需要)
+        props.put("mail.smtp.port", port);                   //SMTP連接埠
+
+        //以下是原本程式就有的IMAP(讀信)設定，寄信時用不到，照原樣保留
+        props.put("mail.imap.ssl.enable", "true"); // required for Gmail
+        props.put("mail.imap.sasl.enable", "true");
+        props.put("mail.imap.auth.login.disable", "true");
+        props.put("mail.imap.auth.plain.disable", "true");
+
+        return Session.getInstance(props,
+                new javax.mail.Authenticator() {             //JavaMail登入SMTP伺服器時會呼叫這裡取得帳號密碼
+            protected PasswordAuthentication getPasswordAuthentication() {
+                return new PasswordAuthentication(username, password);
+            }
+        });
+    }
+
     public static void sendHelloMailWithLogo(String to) {
         if (to == null) 
             throw new IllegalArgumentException("email不得為null");
         
 
-        //以下為寄件所需的SMTP伺服器與帳號設定，這裡使用gmail的SMTP Server
-        final String host = "smtp.gmail.com";
-        final int port = 587;
-        final String username = "java5597.ucom@gmail.com";     
-        final String pwd2 = "ddugqqovglidzicl"; //這個密碼是用來驗證讓google接受透過程式寄出來的信，google設計來防止駭客濫用的
-        Properties props = new Properties();
-        props.put("mail.smtp.host", host);
-        props.put("mail.smtp.auth", "true");
-        props.put("mail.smtp.starttls.enable", "true");
-        props.put("mail.smtp.port", port);
-        
-        //Properties props = new Properties();
-        props.put("mail.imap.ssl.enable", "true"); // required for Gmail
-        props.put("mail.imap.sasl.enable", "true");
-//        props.put("mail.imap.sasl.mechanisms", "XOAUTH2");
-        props.put("mail.imap.auth.login.disable", "true");
-        props.put("mail.imap.auth.plain.disable", "true");        
-//        Session session = Session.getInstance(props);
-        
-
-        Session session = Session.getInstance(props,
-                new javax.mail.Authenticator() {
-            protected PasswordAuthentication getPasswordAuthentication() {
-                return new PasswordAuthentication(username, pwd2);
-            }
-        });
+        //SMTP伺服器與寄件帳號改從mail.properties讀取(不再寫死在程式碼裡)，三個寄信方法共用createSession()
+        Session session = createSession();
+        if (session == null) {
+            return; //沒有寄信設定: 原因已記錄在log，略過寄信，網站其他功能照常運作
+        }
         try {       
             // 以下建立message物件作為mail的內容
             Message message = new MimeMessage(session);
@@ -163,32 +187,11 @@ public class MailService {
             throw new IllegalArgumentException("email不得為null");
         
 
-        //以下為寄件所需的SMTP伺服器與帳號設定，這裡使用gmail的SMTP Server
-        final String host = "smtp.gmail.com";
-        final int port = 587;
-        final String username = "java5597.ucom@gmail.com";     
-        final String pwd2 = "ddugqqovglidzicl";
-        Properties props = new Properties();
-        props.put("mail.smtp.host", host);
-        props.put("mail.smtp.auth", "true");
-        props.put("mail.smtp.starttls.enable", "true");
-        props.put("mail.smtp.port", port);
-        
-        //Properties props = new Properties();
-        props.put("mail.imap.ssl.enable", "true"); // required for Gmail
-        props.put("mail.imap.sasl.enable", "true");
-//        props.put("mail.imap.sasl.mechanisms", "XOAUTH2");
-        props.put("mail.imap.auth.login.disable", "true");
-        props.put("mail.imap.auth.plain.disable", "true");        
-//        Session session = Session.getInstance(props);
-        
-
-        Session session = Session.getInstance(props,
-                new javax.mail.Authenticator() {
-            protected PasswordAuthentication getPasswordAuthentication() {
-                return new PasswordAuthentication(username, pwd2);
-            }
-        });
+        //SMTP伺服器與寄件帳號改從mail.properties讀取(不再寫死在程式碼裡)，三個寄信方法共用createSession()
+        Session session = createSession();
+        if (session == null) {
+            return; //沒有寄信設定: 原因已記錄在log，略過寄信，網站其他功能照常運作
+        }
         try {       
             // 以下建立message物件作為mail的內容
             Message message = new MimeMessage(session);
@@ -263,30 +266,11 @@ public class MailService {
             throw new IllegalArgumentException("token不得為null"); //沒有token組不出重設連結
 
 
-        //以下為寄件所需的SMTP伺服器與帳號設定，這裡使用gmail的SMTP Server
-        final String host = "smtp.gmail.com";
-        final int port = 587;
-        final String username = "java5597.ucom@gmail.com";
-        final String pwd2 = "ddugqqovglidzicl";
-        Properties props = new Properties();
-        props.put("mail.smtp.host", host);
-        props.put("mail.smtp.auth", "true");
-        props.put("mail.smtp.starttls.enable", "true");
-        props.put("mail.smtp.port", port);
-
-        //Properties props = new Properties();
-        props.put("mail.imap.ssl.enable", "true"); // required for Gmail
-        props.put("mail.imap.sasl.enable", "true");
-        props.put("mail.imap.auth.login.disable", "true");
-        props.put("mail.imap.auth.plain.disable", "true");
-
-
-        Session session = Session.getInstance(props,
-                new javax.mail.Authenticator() {
-            protected PasswordAuthentication getPasswordAuthentication() {
-                return new PasswordAuthentication(username, pwd2);
-            }
-        });
+        //SMTP伺服器與寄件帳號改從mail.properties讀取(不再寫死在程式碼裡)，三個寄信方法共用createSession()
+        Session session = createSession();
+        if (session == null) {
+            return; //沒有寄信設定: 原因已記錄在log，略過寄信，網站其他功能照常運作
+        }
         try {
             // 以下建立message物件作為mail的內容
             Message message = new MimeMessage(session);
