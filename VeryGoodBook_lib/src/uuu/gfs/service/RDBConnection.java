@@ -74,7 +74,6 @@ public class RDBConnection {
 	//用到Tomcat連線池class的程式碼獨立成內部類別：內部類別要等第一次用到時才會載入，
 	//所以找不到class時丟出的錯誤會發生在上面static區塊的try裡面，才能被catch接住改用原本的做法
 	private static class TomcatPool {
-		@SuppressWarnings("deprecation") //setMaxWaitMillis在較新的Tomcat被標為過時(deprecated)，但仍可正常使用，理由見下方setMaxWaitMillis那一行
 		static DataSource create(ResourceBundle bundle, String driver, String url, String user, String pwd) {
 			org.apache.tomcat.dbcp.dbcp2.BasicDataSource ds = new org.apache.tomcat.dbcp.dbcp2.BasicDataSource(); //Tomcat內建的DBCP2連線池
 			ds.setDriverClassName(driver);                                         //JDBC Driver，與原本相同
@@ -88,8 +87,7 @@ public class RDBConnection {
 			ds.setInitialSize(initialSize);
 			ds.setMinIdle(initialSize);                                            //閒置時至少保留幾條連線，尖峰來時不用重新建立
 			ds.setMaxIdle(maxTotal);                                               //閒置時最多保留幾條連線
-			ds.setMaxWaitMillis(intValue(bundle, "jdbc.pool.maxWait", 10000));    //連線都被借走時最多等幾毫秒，逾時才丟出錯誤
-			//用setMaxWaitMillis而不用setMaxWait(Duration)：Duration版要Tomcat 9.0.53以上才有，比較舊的Tomcat 9在Eclipse會編譯失敗；millis版每一版Tomcat 9都有
+			ds.setMaxWait(java.time.Duration.ofMillis(intValue(bundle, "jdbc.pool.maxWait", 10000))); //連線都被借走時最多等幾毫秒，逾時才丟出錯誤
 			ds.setTestOnBorrow(true);                                              //借出前先檢查連線還能不能用(例如MySQL重開過、連線閒置太久被切斷)；沒設定檢查用SQL時會用JDBC的isValid()，對MySQL就是送一個ping
 			ds.setDefaultAutoCommit(true);                                         //連線借出時的預設狀態: 自動commit
 			ds.setRollbackOnReturn(true);                                          //歸還時若還有沒commit的交易就rollback(跟以前直接關閉連線一樣，未完成的交易不會被存進資料庫)
