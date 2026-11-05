@@ -31,7 +31,7 @@
 | 機器 | Intel Xeon 2.10 GHz、4 vCPU、16 GB 記憶體、Ubuntu 24.04.5 |
 | CPU 分配 | 伺服器（Tomcat + MySQL）用 0–2 號共 3 顆，壓測工具用 3 號 1 顆，互不搶 CPU |
 | 軟體 | OpenJDK 21（以 Java 11 規格編譯）、Tomcat 9.0.98（預設 200 個工作執行緒）、MySQL 8.0.46（預設最多 151 條連線）、Locust 2.47.0 |
-| 資料 | repo 內的 dump：12 項商品、8 位會員 |
+| 資料 | repo 內的 `VeryGoodBook_lib/dumps/Dump20250116`：12 項商品、8 位會員，8 位都能登入。repo 裡還有較新的 `Dump20250207`，筆數相同，但其中 7 位會員是「已退出會員」不能登入，不適合壓測的會員購物情境 |
 
 ## 測試方法
 

@@ -1,9 +1,10 @@
 # 壓力測試
 
-這個資料夾放鋼彈模型店的壓力測試腳本，以及每次測試的結果報告。
+這個資料夾放鋼彈模型店的壓力測試腳本、每次測試的結果報告，以及親手操作用的預覽環境（見[最後一節](#親手操作的預覽環境)）。
 
 - 腳本：直接放在 `test/` 底下
 - 報告：放在 `test/reports/`，每次測試開一個資料夾，命名規則是 **`測試日期(年月日)_測試方法`**，例如 `20261104_壓力測試`
+- 預覽環境專用的頁面：放在 `test/preview/`
 
 | 報告 | 內容 |
 |---|---|
@@ -34,8 +35,8 @@
 |---|---|
 | `config.sh` | 共用設定（路徑、CPU 核心分配、資料庫帳密），所有 `.sh` 都會載入 |
 | `setup.sh` | 一次性準備：下載 Tomcat 9、建立 Python 虛擬環境 |
-| `setup_db.sh` | 重建 `gfs` 資料庫，回到固定的初始資料 |
-| `server.sh` | 啟動 / 停止 / 重啟 MySQL 與 Tomcat，並固定在伺服器專用的 CPU 核心 |
+| `setup_db.sh` | 重建 `gfs` 資料庫，回到固定的初始資料（預設 `Dump20250116`，可用 `DUMP=` 換別份） |
+| `server.sh` | 啟動 / 停止 / 重啟 MySQL 與 Tomcat，並固定在伺服器專用的 CPU 核心；`mysql` 只啟動 MySQL |
 | `build_deploy.sh` | 從指定的 git 版本建置網站並部署到測試用 Tomcat |
 | `locustfile.py` | 虛擬使用者的行為情境 |
 | `run_level.sh` | 執行單一等級（固定人數） |
@@ -48,6 +49,10 @@
 | `chart_style.py` | 圖表共用樣式 |
 | `bandwidth_model.py` | 估算商品圖片吃掉多少頻寬（壓測本身不下載大圖） |
 | `ConnCost.java` | 量測「每次新開連線」與「重用連線」的成本差異 |
+| `preview.sh` | 架設親手操作用的預覽環境 |
+| `smtp_sink.py` | 預覽環境的測試收信伺服器：攔下網站寄出的信，不會真的寄出 |
+| `preview/zzz_mailbox.jsp` | 預覽環境的測試信箱頁，顯示攔下來的信 |
+| `preview/ROOT_index.jsp` | 預覽首頁：測試帳號與操作提醒 |
 
 ## 執行方式
 
@@ -55,9 +60,9 @@
 
 ```bash
 cd test
-./setup.sh                      # 一次性：下載 Tomcat 9.0.98、安裝 locust 與 matplotlib
+./setup.sh                      # 一次性：下載 Tomcat 9.0.98、安裝 locust、matplotlib 與 aiosmtpd
 ./server.sh start               # 啟動 MySQL 與 Tomcat
-./setup_db.sh                   # 重建資料庫(MySQL 的 root 密碼要與 mysql_jdbc.properties 相同，預設 1234)
+./setup_db.sh                   # 重建資料庫(MySQL 的 root 密碼要與 mysql_jdbc.properties 相同，預設 1234)；報告都是用預設的 Dump20250116 測的
 ./build_deploy.sh               # 部署目前的程式碼；也可以指定版本，例如 ./build_deploy.sh 15a23fe
 ./server.sh restart             # 讓 Tomcat 從乾淨的 JVM 開始
 ./run_suite.sh 我的測試           # 跑一整套，約 25 分鐘；結果在 results/我的測試/
@@ -92,3 +97,28 @@ SERVER_CPUS=0-1 LOADGEN_CPUS=2-3 LOCUST_PROCESSES=2 ./run_suite.sh 我的測試
   **這三項都不能用在正式環境。**
 - 壓測工具和網站在同一台機器上，用 CPU 核心隔開。如果某一級的 `locust_*.log` 出現「CPU usage above 90%」，代表壓測工具本身也忙不過來，那一級的數字會比較粗略。
 - 原始的逐筆請求紀錄（`results/` 底下）很大，不進版控。報告資料夾只保存整理過的統計資料。
+- 執行過 `preview.sh` 之後要做壓力測試，先執行 `build_deploy.sh` 換回壓測用的部署（`run_ab.sh` 會自動做；直接跑 `run_suite.sh` 不會）。
+
+## 親手操作的預覽環境
+
+`preview.sh` 會把整個網站架起來，讓人用瀏覽器實際操作：
+
+```bash
+./preview.sh                    # 重建資料庫(預設最新的 Dump20250207)、部署目前的程式碼、啟動測試收信伺服器、重啟 Tomcat
+./preview.sh 64c097d            # 也可以指定 git 版本
+DUMP=Dump20250116 ./preview.sh  # 換一份資料
+```
+
+打開 `http://<主機>:8080/` 是預覽首頁，列出資料庫裡的測試帳號（含能不能登入）與操作提醒；網站在 `/gfs/`。每次執行都會把資料庫與測試信箱還原成初始狀態。
+
+網站寄出的信（例如忘記密碼的重設密碼信）不會真的寄出。`preview.sh` 把 `smtp.gmail.com` 指到本機（寫進 `/etc/hosts`，需要 root），由 `smtp_sink.py` 收下，存成 `.work/mailbox/` 裡的 `.eml` 檔。測試信箱頁 `/gfs/zzz_mailbox.jsp` 會把信顯示出來，信裡的連結可以直接點。
+
+跟壓測用的部署相比，預覽環境的部署副本做了這些調整（同樣不會動到 repo 的原始碼）：
+
+- session cookie 恢復 `Secure`，並加上 `SameSite=None` 與 `Partitioned`：預覽網址是 HTTPS，畫面也可能嵌在別的網站裡顯示，瀏覽器只收這種 cookie
+- 拿掉讀取驗證碼答案的 `zzz_captcha_peek.jsp`
+- 加上測試信箱頁，並在共用頁尾放連結
+- Tomcat 的 `ROOT` 換成預覽首頁
+- Tomcat 的 8080 連接器加上 `proxyName="127.0.0.1"`：`ConvertToIPAddressFilter` 看到網址是 `localhost` 或主機名稱時，會轉址到伺服器的 IP，從預覽窗格連不到那個 IP
+
+已知限制：信用卡付款（外部 OPay 測試站）與超商取貨（外部超商門市地圖）無法完成。另外，網站本身的結帳流程送出訂單後會停在 HTTP 405 錯誤頁，訂購成功通知信也寄不出去（訂單其實已成立）。原因是 `check_out_ok.jsp` 自動送出寄信表單時，送到只接受 POST 的 `check_out.do`。

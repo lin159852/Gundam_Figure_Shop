@@ -15,7 +15,7 @@ fi
 if [ ! -x "$VENV/bin/locust" ]; then                                             # 還沒有虛擬環境(或沒裝 locust)才需要建立
   echo "建立 Python 虛擬環境並安裝套件 ..."
   "${PYTHON:-python3}" -m venv "$VENV"                                           # 建立獨立的虛擬環境，不會影響系統內建的 Python 套件
-  "$VENV/bin/pip" install -q -r "$TEST_DIR/requirements.txt"                    # 安裝 requirements.txt 指定版本的 locust 與 matplotlib
+  "$VENV/bin/pip" install -q -r "$TEST_DIR/requirements.txt"                    # 安裝 requirements.txt 指定版本的 locust、matplotlib 與 aiosmtpd
 fi
 
 echo "環境準備完成：Tomcat = $TOMCAT_HOME，Python 虛擬環境 = $VENV"

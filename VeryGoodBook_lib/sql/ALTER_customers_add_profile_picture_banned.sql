@@ -3,6 +3,8 @@
 -- 但目前CustomersDAO的每一個SELECT都會讀取這兩欄，
 -- 用舊dump重建的資料庫連登入功能都會直接報錯(Unknown column 'profile_picture')，
 -- 因此用舊dump重建資料庫後，必須接著執行本指令補上欄位。
+-- 適用: Dump20250116(含)以前的dump。Dump20250123、Dump20250124已有profile_picture、只缺banned，
+-- 請改成只執行 ALTER TABLE customers ADD COLUMN banned INT NOT NULL DEFAULT 0; Dump20250202以後兩欄都有，不需要本指令。
 USE gfs;
 
 ALTER TABLE customers
