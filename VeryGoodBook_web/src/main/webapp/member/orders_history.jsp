@@ -59,7 +59,7 @@
 					<tr>
 						<td><a href="order.jsp?orderId=<%=order.getId() %>"><%=order.getIdString(request.getContextPath()) %></a></td>
 						<td><%= order.getCreatedDate() %> <%= order.getCreatedTime() %></td>
-						<td><%= order.getTradeStatus()==2?"已付款":"已付款" %></td>
+						<td><%= order.getTradeStatusString() %></td> <%-- 依trade_status顯示(新訂單、已轉帳、已付款...)，以前不論狀態都顯示"已付款" --%>
 						<td><%= order.getTotalAmount() %>元</td>
 						<td><%= order.getPaymentType().getDescription() %> <%= order.getPaymentFee()>0?order.getPaymentFee():"" %></td>
 						<td><%= order.getShippingType().getDescription() %> <%= order.getShippingFee()>0?order.getShippingFee():"" %></td>
